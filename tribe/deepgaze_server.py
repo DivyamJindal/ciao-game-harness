@@ -10,12 +10,11 @@ POST /gaze  (multipart: file=<image>, optional regions='[{"name":"logo","x":0.1,
 -> { heatmap_png (base64), top_points, regions: [{name, share}], entropy, focus }
 Label in UI as "predicted gaze (DeepGaze IIE, MIT1003-trained)", not brain response or purchase intent.
 """
-import base64, io, json
+import base64, io, json, os
 
 import numpy as np
 import torch
-from fastapi import FastAPI, File, Form, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
 from scipy.ndimage import zoom
 from scipy.special import logsumexp
@@ -28,7 +27,23 @@ CENTERBIAS = np.load("centerbias_mit1003.npy")  # 1024x1024 log-density template
 MAX_SIDE = 1024  # ponytail: downscale big images for speed; heatmap is upsampled back for display
 
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+MAX_BYTES = 8 * 2**20  # also re-checked after read (chunked uploads have no content-length)
+
+@app.middleware("http")
+async def guard(request, call_next):
+    """Bearer token on everything but /health (fail closed if unset), plus an upload size cap."""
+    import hmac
+    from fastapi.responses import JSONResponse
+
+    if request.url.path != "/health":
+        tok = os.environ.get("MODEL_SERVICE_TOKEN", "")
+        got = request.headers.get("authorization", "")
+        if not tok or not hmac.compare_digest(got.encode(), f"Bearer {tok}".encode()):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        if int(request.headers.get("content-length") or 0) > MAX_BYTES:
+            return JSONResponse({"error": f"upload too large (max {MAX_BYTES // 2**20} MB)"}, status_code=413)
+    return await call_next(request)
+
 
 
 def predict(img: Image.Image) -> np.ndarray:
@@ -61,7 +76,10 @@ def heatmap_png(p: np.ndarray) -> str:
 
 @app.post("/gaze")
 async def gaze(file: UploadFile = File(...), regions: str = Form("[]")):
-    p = predict(Image.open(io.BytesIO(await file.read())))
+    data = await file.read()
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, "upload too large")
+    p = predict(Image.open(io.BytesIO(data)))
     h, w = p.shape
     flat = p.ravel()
     entropy = float(-(flat[flat > 0] * np.log(flat[flat > 0])).sum() / np.log(flat.size))  # 0 focused .. 1 scattered

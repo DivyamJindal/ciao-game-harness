@@ -20,7 +20,7 @@ image = (
 app = modal.App("agora-gaze", image=image)
 
 
-@app.function(gpu="T4", scaledown_window=600, timeout=600)
+@app.function(gpu="T4", scaledown_window=600, timeout=600, secrets=[modal.Secret.from_name("agora-model-token")])
 @modal.concurrent(max_inputs=4)
 @modal.asgi_app()
 def web():

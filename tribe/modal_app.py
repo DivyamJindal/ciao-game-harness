@@ -28,7 +28,7 @@ app = modal.App("agora-tribe", image=image)
 @app.function(
     gpu="L40S",
     volumes={"/cache": cache},
-    secrets=[modal.Secret.from_name("huggingface")],
+    secrets=[modal.Secret.from_name("huggingface"), modal.Secret.from_name("agora-model-token")],
     timeout=1800,
     scaledown_window=600,
 )

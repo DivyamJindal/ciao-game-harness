@@ -12,11 +12,26 @@ Responses are the model's prediction for an AVERAGE brain, on the fsaverage5 cor
 import base64, io, os, tempfile, time
 
 import numpy as np
-from fastapi import FastAPI, File, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, File, HTTPException, UploadFile
 
 app = FastAPI(title="Agora TRIBE v2 service")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+MAX_BYTES = 60 * 2**20  # also re-checked after read (chunked uploads have no content-length)
+
+@app.middleware("http")
+async def guard(request, call_next):
+    """Bearer token on everything but /health (fail closed if unset), plus an upload size cap."""
+    import hmac
+    from fastapi.responses import JSONResponse
+
+    if request.url.path != "/health":
+        tok = os.environ.get("MODEL_SERVICE_TOKEN", "")
+        got = request.headers.get("authorization", "")
+        if not tok or not hmac.compare_digest(got.encode(), f"Bearer {tok}".encode()):
+            return JSONResponse({"error": "unauthorized"}, status_code=401)
+        if int(request.headers.get("content-length") or 0) > MAX_BYTES:
+            return JSONResponse({"error": f"upload too large (max {MAX_BYTES // 2**20} MB)"}, status_code=413)
+    return await call_next(request)
+
 
 _model = None
 
@@ -126,7 +141,10 @@ async def analyze(file: UploadFile = File(...)):
     t0 = time.time()
     suffix = os.path.splitext(file.filename or "clip.mp4")[1] or ".mp4"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
-        f.write(await file.read())
+        data = await file.read()
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "upload too large")
+        f.write(data)
         path = f.name
     m = model()
     df = m.get_events_dataframe(video_path=path)

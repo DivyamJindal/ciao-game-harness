@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<Response> {
   out.append('file', file, (file as File).name || 'image.jpg')
   const regions = form.get('regions')
   if (typeof regions === 'string' && regions.length < 4000) out.append('regions', regions)
-  const res = await fetch(`${base}/gaze`, { method: 'POST', body: out, redirect: 'follow', signal: AbortSignal.timeout(110_000) })
+  const res = await fetch(`${base}/gaze`, { method: 'POST', body: out, headers: process.env.MODEL_SERVICE_TOKEN ? { authorization: `Bearer ${process.env.MODEL_SERVICE_TOKEN}` } : undefined, redirect: 'follow', signal: AbortSignal.timeout(110_000) })
   if (!res.ok) return Response.json({ error: `DeepGaze ${res.status}: ${(await res.text()).slice(0, 200)}` }, { status: 502 })
   return Response.json(await res.json())
 }
