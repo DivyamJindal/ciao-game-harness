@@ -1,5 +1,7 @@
 // Fetch public pages as text, and verify that a quoted clipping really appears on the page.
 import 'server-only'
+import { lookup } from 'node:dns/promises'
+import net from 'node:net'
 
 const UA = 'Mozilla/5.0 (compatible; AgoraResearch/1.0; +research-bot)'
 // Platforms whose terms forbid automated fetching: use search snippets only, never fetch directly.
@@ -21,14 +23,61 @@ function htmlToText(html: string): string {
     .trim()
 }
 
+function privateIp(ip: string): boolean {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number)
+    return (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)
+    )
+  }
+  const v = ip.toLowerCase()
+  if (v.startsWith('::ffff:')) return privateIp(v.slice(7))
+  return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80')
+}
+
+/** SSRF guard: only public http(s) hosts; blocks localhost, private, link-local and metadata addresses. */
+export async function safeUrl(raw: string): Promise<URL | null> {
+  let u: URL
+  try {
+    u = new URL(raw)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null
+  if (u.username || u.password) return null
+  const host = u.hostname.startsWith('[') ? u.hostname.slice(1, -1) : u.hostname
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return null
+  try {
+    const addrs = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true })
+    if (!addrs.length || addrs.some((a) => privateIp(a.address))) return null
+  } catch {
+    return null
+  }
+  return u
+}
+
 async function get(url: string, ms: number, signal?: AbortSignal): Promise<string | null> {
   const ac = new AbortController()
   const t = setTimeout(() => ac.abort(), ms)
   const onAbort = (): void => ac.abort()
   signal?.addEventListener('abort', onAbort)
   try {
-    const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,text/plain,*/*' }, signal: ac.signal, redirect: 'follow' })
-    if (!r.ok) return null
+    // Follow redirects manually so every hop is re-checked by the SSRF guard.
+    let target = url
+    let r: Response | null = null
+    for (let hop = 0; hop < 4; hop++) {
+      if (!(await safeUrl(target))) return null
+      const res = await fetch(target, { headers: { 'user-agent': UA, accept: 'text/html,text/plain,*/*' }, signal: ac.signal, redirect: 'manual' })
+      const loc = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
+      if (!loc) {
+        r = res
+        break
+      }
+      target = new URL(loc, target).toString()
+    }
+    if (!r || !r.ok) return null
     const ct = r.headers.get('content-type') || ''
     if (!/text|html|json|xml/.test(ct)) return null
     return (await r.text()).slice(0, 2_000_000)
@@ -50,7 +99,7 @@ export function canFetch(url: string): boolean {
 
 /** Page text, or null. Direct fetch first, Jina Reader as fallback for JS-heavy pages. */
 export async function fetchText(url: string, signal?: AbortSignal): Promise<string | null> {
-  if (!canFetch(url)) return null
+  if (!canFetch(url) || !(await safeUrl(url))) return null
   const html = await get(url, 7000, signal)
   let text = html ? htmlToText(html) : ''
   if (text.length < 800) {

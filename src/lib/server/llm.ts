@@ -5,7 +5,11 @@ const BASE = process.env.AGORA_AZURE_BASE_URL!
 const KEY = process.env.AGORA_AZURE_KEY!
 export const MODEL = process.env.AGORA_MODEL_STRONG || 'gpt-6.2-sol'
 
-export type Cost = { usd: number }
+export type Cost = { usd: number; cap?: number }
+export class BudgetExceeded extends Error {}
+function guardBudget(cost?: Cost): void {
+  if (cost?.cap !== undefined && cost.usd > cost.cap) throw new BudgetExceeded(`Budget cap $${cost.cap} reached`)
+}
 const PRICE_IN = 2 / 1e6
 const PRICE_OUT = 10 / 1e6
 const PRICE_SEARCH = 0.01 // ponytail: flat estimate per web_search call
@@ -68,6 +72,7 @@ export async function ask(opts: {
   signal?: AbortSignal
   cost?: Cost
 }): Promise<LlmResult> {
+  guardBudget(opts.cost)
   const body: Record<string, unknown> = {
     model: MODEL,
     instructions: opts.instructions,
@@ -84,6 +89,7 @@ export async function ask(opts: {
 
 /** Ask for a JSON object. The API needs the word "json" in the input for json_object mode. */
 export async function askJson<T>(opts: Parameters<typeof ask>[0]): Promise<T> {
+  guardBudget(opts.cost)
   const body: Record<string, unknown> = {
     model: MODEL,
     instructions: opts.instructions,

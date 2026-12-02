@@ -1,7 +1,11 @@
+import { limited } from '@/lib/server/ratelimit'
+
 // Creative lab proxy: forwards a video to the TRIBE v2 service (Modal GPU) and returns its analysis.
 export const maxDuration = 900
 
 export async function POST(request: Request): Promise<Response> {
+  const rl = limited(request, 'creative', 6, 10 * 60_000)
+  if (rl) return rl
   const base = process.env.TRIBE_URL
   if (!base) return Response.json({ error: 'TRIBE_URL not configured' }, { status: 503 })
   const form = await request.formData()

@@ -1,4 +1,5 @@
 import { askJson } from '@/lib/server/llm'
+import { limited } from '@/lib/server/ratelimit'
 import { GUARDRAILS } from '@/lib/server/guardrails'
 import type { DecideRequest, Verdict } from '@/lib/types'
 
@@ -6,6 +7,8 @@ export const maxDuration = 120
 
 // Turns simulation numbers + evidence into an actionable verdict. Numbers come from the simulator, never the LLM.
 export async function POST(request: Request): Promise<Response> {
+  const rl = limited(request, 'decide', 10)
+  if (rl) return rl
   const { product, market, decision, evidence, mindsets, sim } = (await request.json()) as DecideRequest
   const label = new Map(decision.variants.map((v) => [v.id, v.label]))
   const simText = sim.variants

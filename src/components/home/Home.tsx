@@ -43,9 +43,7 @@ export function Home() {
 
       <Hero onCreate={create} />
 
-      <Story />
-
-      <section className="mt-16">
+      <section className="mt-10">
         <div className="mb-4 flex items-end justify-between">
           <div className="order-2 flex gap-2">
             <Button size="sm" variant="secondary" onClick={loadSample}>Load sample brand</Button>
@@ -75,6 +73,8 @@ export function Home() {
           )}
         </div>
       </section>
+
+      <Story />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { ask, extractJson } from '@/lib/server/llm'
+import { limited } from '@/lib/server/ratelimit'
 import { GUARDRAILS } from '@/lib/server/guardrails'
 import { MARKET_FIELDS, type Field, type Market, type SuggestRequest } from '@/lib/types'
 
@@ -6,6 +7,8 @@ export const maxDuration = 120
 
 // Fills only EMPTY market fields. Researched values carry source URLs; anything not found is marked 'assumed'.
 export async function POST(request: Request): Promise<Response> {
+  const rl = limited(request, 'suggest', 10)
+  if (rl) return rl
   const { product, market } = (await request.json()) as SuggestRequest
   const empty = MARKET_FIELDS.filter((f) => !market[f.key] || String(market[f.key]!.value ?? '').trim() === '')
   if (!empty.length) return Response.json({ market, sources: [] })

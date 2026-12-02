@@ -25,6 +25,27 @@ export function checkText(text: string): { ok: true } | { ok: false; reason: str
   return { ok: true }
 }
 
+const MAX_STR = 1500
+const clip = (v: unknown): string => String(v ?? '').slice(0, MAX_STR)
+
+/** Server-side shape/size validation so a public caller can't inflate LLM spend. */
+export function validateRunRequest(req: RunRequest): string | null {
+  if (!req?.product || !req?.market || !req?.decision) return 'Missing product, market or decision.'
+  const vs = req.decision.variants
+  if (!Array.isArray(vs) || vs.length < 2 || vs.length > 6) return 'A decision needs 2 to 6 options.'
+  if (req.product.skus && req.product.skus.length > 20) return 'Too many SKUs (max 20).'
+  req.decision.question = clip(req.decision.question)
+  for (const v of vs) {
+    v.label = clip(v.label).slice(0, 120)
+    v.description = clip(v.description)
+  }
+  for (const k of ['name', 'category', 'description', 'prices', 'channels', 'claims', 'knownNumbers'] as const)
+    if (req.product[k] !== undefined) (req.product as Record<string, unknown>)[k] = clip(req.product[k])
+  req.product.images = undefined // never sent to the LLM; keep request small
+  for (const f of Object.values(req.market)) if (f && typeof f.value === 'string') f.value = clip(f.value)
+  return null
+}
+
 export function checkRequest(req: RunRequest): { ok: true } | { ok: false; reason: string } {
   return checkText([req.decision.question, ...req.decision.variants.map((v) => `${v.label} ${v.description}`), req.market.targetBuyer.value, req.product.description].join(' \n '))
 }

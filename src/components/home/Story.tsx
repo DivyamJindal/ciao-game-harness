@@ -61,11 +61,11 @@ function Multiverse() {
   )
 }
 function Brain() {
-  const curve = (k: number) => Array.from({ length: 30 }, (_, i) => `${i ? 'L' : 'M'}${20 + i * 13} ${120 + Math.sin(i * 0.5 + k) * (20 + k * 6) * Math.sin(i * 0.17)}`).join(' ')
+  const curve = (k: number) => Array.from({ length: 30 }, (_, i) => `${i ? 'L' : 'M'}${20 + i * 13} ${(120 + Math.sin(i * 0.5 + k) * (20 + k * 6) * Math.sin(i * 0.17)).toFixed(1)}`).join(' ')
   return (
     <svg viewBox="0 0 420 240" className="w-full">
       {[0, 1, 2].map((k) => <motion.path key={k} d={curve(k)} fill="none" stroke={k === 0 ? G : DIM} strokeWidth={k === 0 ? 1.6 : 1.1} initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1, delay: k * 0.2 }} />)}
-      {Array.from({ length: 30 }, (_, i) => <rect key={i} x={20 + i * 13} y={205} width={11} height={12} rx={1.5} fill={G} opacity={0.08 + Math.abs(Math.sin(i * 0.4)) * 0.6} />)}
+      {Array.from({ length: 30 }, (_, i) => <rect key={i} x={20 + i * 13} y={205} width={11} height={12} rx={1.5} fill={G} opacity={Number((0.08 + Math.abs(Math.sin(i * 0.4)) * 0.6).toFixed(2))} />)}
     </svg>
   )
 }

@@ -134,7 +134,10 @@ Output ONLY JSON: {"summary": "one line", "findings": [{"url": string, "title": 
           date: f.date || undefined,
           verified: false
         }
-        if (canFetch(f.url)) {
+        // Only fetch URLs that web_search itself returned (never a model-invented URL).
+        const norm = (u: string): string => u.replace(/[#?].*$/, '').replace(/\/$/, '')
+        const fromSearch = r.sources.some((x) => norm(x.url) === norm(f.url))
+        if (fromSearch && canFetch(f.url)) {
           step({ kind: 'read', text: `Reading ${domainOf(f.url)}`, url: f.url })
           const page = await fetchText(f.url, run.ac.signal)
           if (page) {
@@ -199,9 +202,9 @@ JSON: {"reply": string, "spawn": [{"lane","title","goal","queries": string[]}], 
 
 // ---------- the run ----------
 export async function startRun(req: RunRequest, emit: (e: RunEvent) => void): Promise<string> {
-  const id = Math.random().toString(36).slice(2, 10)
+  const id = crypto.randomUUID()
   const run: Run = {
-    id, emit, ac: new AbortController(), cost: { usd: 0 }, inbox: new Map(), manager: [], agents: new Map(),
+    id, emit, ac: new AbortController(), cost: { usd: 0, cap: LIMITS.budgetUsd }, inbox: new Map(), manager: [], agents: new Map(),
     evidence: [], rejected: [], seenUrls: new Set(), nextE: 1, nextA: 1, req
   }
   RUNS.set(id, run)

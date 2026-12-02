@@ -30,33 +30,30 @@ def model():
     return _model
 
 
-# Plain-language groups of HCP-MMP1 regions (cortical only).
+# Plain-language groups of Destrieux atlas labels (fsaverage5, cortical only).
+# ponytail: Destrieux instead of HCP-MMP1, since MNE's HCP path pulls a 1.5GB sample dataset at runtime.
 GROUPS = {
-    "Visual (what the eye processes)": ["V1", "V2", "V3", "V4"],
-    "Motion": ["MT", "MST"],
-    "Faces & people": ["FFC", "PeEc"],
-    "Language & speech": ["44", "45", "STSdp", "STSda", "TPOJ1"],
-    "Sound": ["A1", "LBelt", "MBelt"],
+    "Visual (what the eye processes)": ["S_calcarine", "G_cuneus", "Pole_occipital", "G_oc-temp_med-Lingual", "G_occipital_sup"],
+    "Motion": ["S_oc_middle_and_Lunatus", "G_occipital_middle"],
+    "Faces & people": ["G_oc-temp_lat-fusifor"],
+    "Language & speech": ["G_front_inf-Opercular_part", "G_front_inf-Triangul_part", "S_temporal_sup", "G_temporal_middle"],
+    "Sound": ["G_temp_sup-G_T_transv", "S_temporal_transverse", "G_temp_sup-Plan_tempo"],
 }
 
 
 def roi_curves(preds: np.ndarray) -> dict:
-    """Average predicted response per region group, per second. Falls back to whole-cortex if helpers are missing."""
-    out = {}
-    try:
-        from tribev2.utils import get_hcp_roi_indices  # type: ignore
+    """Average predicted response per region group, per second (left+right hemispheres)."""
+    from nilearn import datasets
 
-        for name, rois in GROUPS.items():
-            idx = []
-            for r in rois:
-                try:
-                    idx.extend(list(get_hcp_roi_indices(r)))
-                except Exception:
-                    pass
-            if idx:
-                out[name] = preds[:, np.array(sorted(set(idx)))].mean(axis=1)
-    except Exception:
-        pass
+    atlas = datasets.fetch_atlas_surf_destrieux()
+    labels = [l.decode() if isinstance(l, bytes) else str(l) for l in atlas["labels"]]
+    lab = np.concatenate([atlas["map_left"], atlas["map_right"]])  # 20484, same order as preds
+    out = {}
+    for name, names in GROUPS.items():
+        ids = [labels.index(n) for n in names if n in labels]
+        mask = np.isin(lab, ids)
+        if mask.any():
+            out[name] = preds[:, mask].mean(axis=1)
     return out
 
 
@@ -66,19 +63,26 @@ def zs(x: np.ndarray) -> np.ndarray:
 
 
 def brain_png(preds: np.ndarray) -> str | None:
+    """Average response on the inflated cortex, both hemispheres, matplotlib only (pyvista segfaults headless)."""
     try:
-        from tribev2.plotting import PlotBrain
         import matplotlib
 
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from nilearn import datasets, plotting
 
-        PlotBrain(mesh="fsaverage5").plot_timesteps(preds.mean(axis=0, keepdims=True), cmap="fire", norm_percentile=99)
+        fs = datasets.fetch_surf_fsaverage("fsaverage5")
+        m = preds.mean(axis=0)
+        fig, axes = plt.subplots(1, 2, subplot_kw={"projection": "3d"}, figsize=(8, 3.5))
+        for ax, hemi, data in ((axes[0], "left", m[:10242]), (axes[1], "right", m[10242:])):
+            plotting.plot_surf_stat_map(fs[f"infl_{hemi}"], data, hemi=hemi, view="lateral", bg_map=fs[f"sulc_{hemi}"],
+                                        cmap="hot", colorbar=False, axes=ax, figure=fig, engine="matplotlib")
         buf = io.BytesIO()
-        plt.gcf().savefig(buf, format="png", dpi=110, bbox_inches="tight", transparent=True)
+        fig.savefig(buf, format="png", dpi=110, bbox_inches="tight", transparent=True)
         plt.close("all")
         return base64.b64encode(buf.getvalue()).decode()
-    except Exception:
+    except Exception as e:
+        print("brain_png failed:", e)
         return None
 
 
@@ -100,7 +104,11 @@ async def analyze(file: UploadFile = File(...)):
     df = m.get_events_dataframe(video_path=path)
     preds, _segments = m.predict(events=df)  # (seconds, 20484)
     preds = np.asarray(preds, dtype=np.float32)
-    regions = {k: zs(v).round(3).tolist() for k, v in roi_curves(preds).items()}
+    try:
+        regions = {k: zs(v).round(3).tolist() for k, v in roi_curves(preds).items()}
+    except Exception as e:
+        print("roi_curves failed:", e)
+        regions = {}
     overall = zs(np.abs(preds).mean(axis=1))
     secs = len(overall)
     peaks = [int(i) for i in np.argsort(-overall)[:3]]

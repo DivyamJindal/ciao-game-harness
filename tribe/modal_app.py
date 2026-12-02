@@ -15,6 +15,7 @@ image = (
         "fastapi",
         "python-multipart",
     )
+    .run_commands("python -c \"from nilearn import datasets as d; d.fetch_atlas_surf_destrieux(); d.fetch_surf_fsaverage('fsaverage5')\"")
     .env({"HF_HOME": "/cache/hf", "TRIBE_CACHE": "/cache/tribe"})
     .add_local_file("tribe_server.py", "/root/tribe_server.py")
 )

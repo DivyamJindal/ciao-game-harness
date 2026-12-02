@@ -1,11 +1,17 @@
 import { startRun } from '@/lib/server/swarm'
+import { limited } from '@/lib/server/ratelimit'
+import { validateRunRequest } from '@/lib/server/guardrails'
 import type { RunEvent, RunRequest } from '@/lib/types'
 
 export const maxDuration = 600
 
 // Streams the harness as NDJSON (one RunEvent per line). The run keeps an in-memory id for /api/steer.
 export async function POST(request: Request): Promise<Response> {
+  const rl = limited(request, 'run', 3, 10 * 60_000) // 3 full runs per IP per 10 min
+  if (rl) return rl
   const req = (await request.json()) as RunRequest
+  const bad = validateRunRequest(req)
+  if (bad) return Response.json({ error: bad }, { status: 400 })
   const enc = new TextEncoder()
   let closed = false
   const stream = new ReadableStream<Uint8Array>({
