@@ -36,6 +36,13 @@ export function listStudios(): Studio[] {
     write(next)
     return next
   }
+  // migrate demo studios saved before the demo market was complete (blank fields locked the Run button)
+  if (d && (!String(d.market.marketSize?.value ?? '').trim() || !String(d.market.competitors?.value ?? '').trim())) {
+    const m = demoStudio().market
+    const next = all.map((s) => (s.id === 'demo' ? { ...s, market: { ...s.market, marketSize: String(s.market.marketSize?.value ?? '').trim() ? s.market.marketSize : m.marketSize, competitors: String(s.market.competitors?.value ?? '').trim() ? s.market.competitors : m.competitors } } : s))
+    write(next)
+    return next
+  }
   return all
 }
 export function getStudio(id: string): Studio | undefined {
@@ -137,7 +144,7 @@ export function demoStudio(): Studio {
       name: 'Northside Roasters Cold Brew',
       category: 'Specialty coffee (Third Wave–style café chain)',
       description: '18-hour single-origin cold brew, sold in 6 Bengaluru cafés and on Swiggy/Zomato.',
-      prices: '₹240 regular (300ml), ₹320 large (450ml)',
+      prices: '₹250 regular (350ml), ₹320 large (500ml), ₹180 can (250ml)',
       channels: 'Own cafés 45%, Swiggy/Zomato 40%, Blinkit 15%',
       claims: 'Single-origin Chikmagalur beans, no sugar added, brewed daily',
       stage: 'launched',
@@ -152,9 +159,9 @@ export function demoStudio(): Studio {
     market: {
       geography: f('Bengaluru, urban — Indiranagar, Koramangala, HSR, Whitefield'),
       targetBuyer: f('Office-goers who buy café coffee 3+ times a week and pick cold drinks in summer'),
-      marketSize: f(''),
-      priceAnchors: f('Starbucks cold brew ₹350, Third Wave ₹280, Blue Tokai ₹260, homemade ₹60'),
-      competitors: f(''),
+      marketSize: f('~250,000 frequent specialty-coffee buyers in Bengaluru'),
+      priceAnchors: f('Starbucks cold brew ₹375, Third Wave ₹315, Blue Tokai can ₹190, homemade ₹60'),
+      competitors: f('Starbucks India, Third Wave Coffee, Blue Tokai, Sleepy Owl, local roasters'),
       frequency: f('2–3 cups/week, weekday mornings and post-lunch slump'),
       channelMix: f('55% delivery apps, 45% walk-in'),
       horizonWeeks: { value: 12, source: 'user' },

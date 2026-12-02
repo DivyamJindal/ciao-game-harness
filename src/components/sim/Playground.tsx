@@ -7,6 +7,7 @@ import { ScenarioGrid } from './ScenarioGrid'
 import { Tornado } from './Tornado'
 import { MindsetBars } from './MindsetBars'
 import { SocietyGraph } from './SocietyGraph'
+import { MarketSpread } from './MarketSpread'
 import { Glass } from './ui'
 
 type Props = { input: SimInput; currency?: string; seed?: number; onResult?: (sim: SimOutput) => void }
@@ -51,12 +52,13 @@ function PlaygroundInner({ input, currency = '₹', seed = 7, onResult }: Props)
   const deferred = useDeferredValue(knobs)
   const stale = deferred !== knobs
 
-  const sim = useMemo(() => simulate({
+  const simInput = useMemo<SimInput>(() => ({
     ...input,
     weeks: deferred.weeks,
     worlds: deferred.worlds,
     knobs: { priceDeltaPct: deferred.priceDeltaPct, promoDepthPct: deferred.promoDepthPct, competitorMatchProb: deferred.competitorMatchPct / 100 }
-  }, seed), [input, deferred, seed])
+  }), [input, deferred])
+  const sim = useMemo(() => simulate(simInput, seed), [simInput, seed])
   const ex = useMemo(() => explain(sim, input.variants, currency, input.mindsets), [sim, input, currency])
 
   const [picked, setPicked] = useState<string | null>(null)
@@ -113,6 +115,7 @@ function PlaygroundInner({ input, currency = '₹', seed = 7, onResult }: Props)
 
         <div className="min-w-0 space-y-5">
           <ScenarioGrid sim={sim} variants={input.variants} selectedId={selected} onSelect={setPicked} currency={currency} explanation={ex.grid} />
+          <MarketSpread input={simInput} sim={sim} variantId={selected} currency={currency} onSelect={setPicked} />
           <FanChart sim={sim} variants={input.variants} selected={fanIds} currency={currency} explanation={ex.fan[selected]} />
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
             <SocietyGraph sim={sim} variantId={selected} mindsets={input.mindsets} panel={input.panel} intentToAction={input.recipe.intentToAction} />
