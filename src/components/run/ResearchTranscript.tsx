@@ -21,7 +21,7 @@ export function ResearchTranscript({ s, running, onSend, onEvidence, onContinue 
         <div className="scroll-thin min-h-0 overflow-y-auto">
           <div className="mx-auto max-w-[760px] px-10 py-10">
             <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">Step 4 · Research</div>
-            <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-ink">The swarm is gathering evidence.</h1>
+            <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-ink">{s.finished ? `Research complete: ${s.evidence.length} verified quotes.` : "The swarm is gathering evidence."}</h1>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">A manager plans the research and spawns workers. Each one searches, reads pages and keeps only quotes it can verify. Open any worker to see its log or steer it.</p>
             <div className="mt-10 space-y-5">
               {head.map((m) => <Msg key={m.id} kind={m.kind} text={m.text} />)}
