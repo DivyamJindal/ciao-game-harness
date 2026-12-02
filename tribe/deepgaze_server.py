@@ -2,8 +2,8 @@
 
 Setup (CPU, Mac or GPU):
   pip install torch torchvision fastapi uvicorn python-multipart pillow numpy scipy \
-      "git+https://github.com/matthias-kuemmerer/DeepGaze.git"
-  curl -LO https://github.com/matthias-kuemmerer/DeepGaze/releases/download/v1.0.0/centerbias_mit1003.npy
+      "git+https://github.com/matthias-k/DeepGaze.git"
+  curl -LO https://github.com/matthias-k/DeepGaze/releases/download/v1.0.0/centerbias_mit1003.npy
   uvicorn deepgaze_server:app --port 8001
 
 POST /gaze  (multipart: file=<image>, optional regions='[{"name":"logo","x":0.1,"y":0.1,"w":0.2,"h":0.1}]')
@@ -65,8 +65,13 @@ async def gaze(file: UploadFile = File(...), regions: str = Form("[]")):
     h, w = p.shape
     flat = p.ravel()
     entropy = float(-(flat[flat > 0] * np.log(flat[flat > 0])).sum() / np.log(flat.size))  # 0 focused .. 1 scattered
-    idx = np.argsort(flat)[::-1][:5]
-    top = [{"x": round(float(i % w) / w, 3), "y": round(float(i // w) / h, 3)} for i in idx]
+    top = []  # 5 distinct hotspots: greedy peaks at least 8% of the image apart
+    for i in np.argsort(flat)[::-1][:20000]:
+        x, y = float(i % w) / w, float(i // w) / h
+        if all((x - t["x"]) ** 2 + (y - t["y"]) ** 2 > 0.08 ** 2 for t in top):
+            top.append({"x": round(x, 3), "y": round(y, 3)})
+            if len(top) == 5:
+                break
     out = []
     for r in json.loads(regions):  # normalised boxes, e.g. logo / product / CTA
         x0, y0 = int(r["x"] * w), int(r["y"] * h)

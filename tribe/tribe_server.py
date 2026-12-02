@@ -86,6 +86,34 @@ def brain_png(preds: np.ndarray) -> str | None:
         return None
 
 
+def brain_frames(preds: np.ndarray, width_in: float = 3.6) -> list[str]:
+    """One small transparent PNG per second, same colour scale across frames so intensities are comparable."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from nilearn import datasets, plotting
+
+    fs = datasets.fetch_surf_fsaverage("fsaverage5")
+    vmax = float(np.percentile(np.abs(preds), 99))
+    frames = []
+    for t in range(preds.shape[0]):
+        try:
+            fig, axes = plt.subplots(1, 2, subplot_kw={"projection": "3d"}, figsize=(width_in, width_in * 0.45))
+            for ax, hemi, data in ((axes[0], "left", preds[t, :10242]), (axes[1], "right", preds[t, 10242:])):
+                plotting.plot_surf_stat_map(fs[f"infl_{hemi}"], data, hemi=hemi, view="lateral", bg_map=fs[f"sulc_{hemi}"],
+                                            cmap="hot", colorbar=False, vmax=vmax, axes=ax, figure=fig, engine="matplotlib")
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=100, bbox_inches="tight", transparent=True)
+            frames.append(base64.b64encode(buf.getvalue()).decode())
+        except Exception as e:
+            print("frame", t, "failed:", e)
+            frames.append("")
+        finally:
+            plt.close("all")
+    return frames
+
+
 @app.get("/health")
 def health():
     import torch
@@ -129,6 +157,7 @@ async def analyze(file: UploadFile = File(...)):
         "dips": dips,
         "reading": reading,
         "brain_png": brain_png(preds),
+        "brain_frames": brain_frames(preds),
         "caveat": "Predicted average-brain cortical response from Meta TRIBE v2 (CC BY-NC). It shows what the video engages, not whether people like it or will buy.",
         "ms": int((time.time() - t0) * 1000),
     }
