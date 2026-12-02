@@ -65,7 +65,7 @@ export function FanChart({ sim, variants, selected, currency = '₹', explanatio
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full select-none overflow-hidden" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
           {ticks.map((v, i) => (
             <g key={i}>
-              <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#fff" strokeOpacity={0.05} />
+              <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#1c1917" strokeOpacity={0.05} />
               <text x={L - 8} y={y(v) + 4} textAnchor="end" className="fill-zinc-400 text-[10px] tabular-nums">{fmt(v)}</text>
             </g>
           ))}
@@ -94,8 +94,8 @@ export function FanChart({ sim, variants, selected, currency = '₹', explanatio
           })}
           {hover !== null && (
             <g>
-              <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#fff" strokeOpacity={0.25} />
-              {series.map(v => <circle key={v.variantId} cx={x(hover)} cy={y(bands(v)[hover].p50)} r={4} fill="#1c2a30" stroke={variantColor(variants, v.variantId)} strokeWidth={2} />)}
+              <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} stroke="#1c1917" strokeOpacity={0.25} />
+              {series.map(v => <circle key={v.variantId} cx={x(hover)} cy={y(bands(v)[hover].p50)} r={4} fill="#ffffff" stroke={variantColor(variants, v.variantId)} strokeWidth={2} />)}
             </g>
           )}
         </svg>

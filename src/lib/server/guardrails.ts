@@ -42,7 +42,20 @@ export function validateRunRequest(req: RunRequest): string | null {
   for (const k of ['name', 'category', 'description', 'prices', 'channels', 'claims', 'knownNumbers'] as const)
     if (req.product[k] !== undefined) (req.product as Record<string, unknown>)[k] = clip(req.product[k])
   req.product.images = undefined // never sent to the LLM; keep request small
-  for (const f of Object.values(req.market)) if (f && typeof f.value === 'string') f.value = clip(f.value)
+  req.product.stage = (['idea', 'launched', 'scaling'] as const).includes(req.product.stage) ? req.product.stage : 'launched'
+  req.product.skus = req.product.skus?.map((k) => ({
+    id: clip(k.id).slice(0, 40), name: clip(k.name).slice(0, 120), price: Number(k.price) || 0,
+    currency: clip(k.currency ?? '₹').slice(0, 4), notes: clip(k.notes).slice(0, 300)
+  }))
+  for (const v of vs) v.id = clip(v.id).slice(0, 20)
+  if (req.cutoffDate && !/^\d{4}-\d{2}-\d{2}$/.test(req.cutoffDate)) return 'Bad cutoff date.'
+  for (const f of Object.values(req.market)) {
+    if (!f || typeof f !== 'object') return 'Bad market field.'
+    f.value = typeof f.value === 'number' ? f.value : clip(f.value)
+    f.source = (['user', 'researched', 'assumed'] as const).includes(f.source) ? f.source : 'assumed'
+    f.evidence = undefined
+  }
+  if (JSON.stringify(req).length > 60_000) return 'Request too large.'
   return null
 }
 

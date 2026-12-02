@@ -8,7 +8,8 @@ import { ask, askJson, extractJson, type Cost } from './llm'
 import { canFetch, domainOf, fetchText, verifyQuote } from './pages'
 import { GUARDRAILS, checkRequest } from './guardrails'
 
-const LIMITS = { maxAgents: 12, concurrency: 6, queriesPerAgent: 3, budgetUsd: 3, panelSamples: 8 }
+// Tuned to finish inside a 300s serverless limit: research phase capped at ~150s, then mindsets/panel.
+const LIMITS = { maxAgents: 7, concurrency: 7, queriesPerAgent: 2, budgetUsd: 3, panelSamples: 6, researchMs: 150_000, followupsAfterMs: 120_000 }
 
 // ---------- run registry (in-memory; app runs as one long-lived Node server) ----------
 type Run = {
@@ -25,6 +26,7 @@ type Run = {
   nextE: number
   nextA: number
   req: RunRequest
+  t0: number
 }
 const g = globalThis as unknown as { __agoraRuns?: Map<string, Run> }
 const RUNS = (g.__agoraRuns ??= new Map())
@@ -87,7 +89,11 @@ async function worker(run: Run, agent: AgentInfo, queries: string[]): Promise<vo
   status('working')
   step({ kind: 'think', text: `Goal: ${goal}` })
   try {
-    for (let i = 0; i < LIMITS.queriesPerAgent + 2 && queue.length; i++) {
+    for (let i = 0; i < LIMITS.queriesPerAgent + 1 && queue.length; i++) {
+      if (Date.now() - run.t0 > LIMITS.researchMs) {
+        step({ kind: 'think', text: 'Time budget reached: wrapping up with what I have.' })
+        break
+      }
       // Read steering messages between steps.
       for (const msg of run.inbox.get(agent.id)?.splice(0) ?? []) {
         if (/^\s*(stop|halt|cancel)\b/i.test(msg)) throw new Stop()
@@ -205,7 +211,7 @@ export async function startRun(req: RunRequest, emit: (e: RunEvent) => void): Pr
   const id = crypto.randomUUID()
   const run: Run = {
     id, emit, ac: new AbortController(), cost: { usd: 0, cap: LIMITS.budgetUsd }, inbox: new Map(), manager: [], agents: new Map(),
-    evidence: [], rejected: [], seenUrls: new Set(), nextE: 1, nextA: 1, req
+    evidence: [], rejected: [], seenUrls: new Set(), nextE: 1, nextA: 1, req, t0: Date.now()
   }
   RUNS.set(id, run)
   emit({ t: 'run', runId: id })
@@ -233,7 +239,7 @@ async function execute(run: Run): Promise<void> {
       effort: 'medium',
       signal: run.ac.signal,
       cost: run.cost,
-      instructions: `You are the research manager for a consumer-decision simulation. Plan a fan-out of 6-8 worker agents across these lanes: voice (customer voice), pricing (prices & competitors), market (market data), analogs (similar past decisions and outcomes), science (behavioural-science research on the mechanism). At least one agent per lane; give each a specific title, a goal, and 2-3 narrow, distinct web-search queries tailored to the user's geography and competitors.${req.cutoffDate ? ` IMPORTANT: research must only use sources from before ${req.cutoffDate}.` : ''}${req.anonymized ? ' The brand is anonymised: research the category and market, do not try to identify the company.' : ''}
+      instructions: `You are the research manager for a consumer-decision simulation. Plan a fan-out of 6-7 worker agents across these lanes: voice (customer voice), pricing (prices & competitors), market (market data), analogs (similar past decisions and outcomes), science (behavioural-science research on the mechanism). At least one agent per lane; give each a specific title, a goal, and 2 narrow, distinct web-search queries tailored to the user's geography and competitors.${req.cutoffDate ? ` IMPORTANT: research must only use sources from before ${req.cutoffDate}.` : ''}${req.anonymized ? ' The brand is anonymised: research the category and market, do not try to identify the company.' : ''}
 ${GUARDRAILS}
 JSON: {"message": "2 sentences to the user: what you're investigating and why", "agents": [{"lane", "title", "goal", "queries": string[]}]}`,
       input: marketText(req)
@@ -271,9 +277,9 @@ JSON: {"gaps": string[], "followups": [{"lane","title","goal","queries": string[
       emit({ t: 'critique', gaps: crit.gaps ?? [], followups: (crit.followups ?? []).map((f) => f.title) })
       emit({ t: 'step', step: { agentId: critic.id, kind: 'report', text: crit.gaps?.length ? `Gaps: ${crit.gaps.join('; ')}` : 'Coverage looks balanced.' } })
       emit({ t: 'agent_status', agentId: critic.id, status: 'done' })
-      if (crit.followups?.length) {
-        emit({ t: 'manager', text: `The critic found gaps, so I'm sending ${crit.followups.length} more agent${crit.followups.length > 1 ? 's' : ''} to close them.` })
-        await pool(crit.followups.slice(0, 2).map((a) => ({ agent: spawn(run, a.lane, a.title, a.goal), queries: a.queries })), 2, ({ agent, queries }) => worker(run, agent, queries))
+      if (crit.followups?.length && Date.now() - run.t0 < LIMITS.followupsAfterMs) {
+        emit({ t: 'manager', text: `The critic found gaps (${crit.gaps?.length ?? 0}), so I'm sending a follow-up agent to close the biggest one.` })
+        await pool(crit.followups.slice(0, 1).map((a) => ({ agent: spawn(run, a.lane, a.title, a.goal), queries: a.queries })), 2, ({ agent, queries }) => worker(run, agent, queries))
       }
     }
     researching = false

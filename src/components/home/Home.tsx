@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { motion } from 'motion/react'
 import { Plus, ArrowRight, Network, Users, Sparkles, Gavel, Map, FlaskConical, Trash2 } from 'lucide-react'
 import { MARKET_FIELDS, type Studio } from '@/lib/types'
-import { ParallaxStack, Story } from './Story'
 import { deleteStudio, importStudio, newStudio, saveStudio, useStudios } from '@/lib/store'
 import { Button, Chip, LinkButton, ProductThumb, Wordmark, btn, cx, fmtPrice } from '@/components/ui'
 
@@ -41,7 +40,7 @@ export function Home() {
         </div>
       </nav>
 
-      <Hero onCreate={create} />
+      <Hero onCreate={create} onSample={loadSample} />
 
       <section className="mt-10">
         <div className="mb-4 flex items-end justify-between">
@@ -74,55 +73,66 @@ export function Home() {
         </div>
       </section>
 
-      <Story />
+      <Steps />
     </div>
   )
 }
 
-function Hero({ onCreate }: { onCreate: () => void }) {
+function Hero({ onCreate, onSample }: { onCreate: () => void; onSample: () => void }) {
   return (
-    <section className="relative mt-6 grid grid-cols-1 items-center gap-8 px-2 py-10 lg:grid-cols-[1.1fr_1fr]">
-            <div className="relative">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 text-[12.5px] text-zinc-500">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Decision intelligence
-        </motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-4 max-w-[620px] text-[46px] font-semibold leading-[1.05] tracking-[-0.035em] text-zinc-100">
-          Test decisions on a simulated market. <span className="text-zinc-500">Before you make them.</span>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }} className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-zinc-400">
-          A swarm of research agents fans out across the web, clips verified quotes, builds evidence-backed buyer mindsets, then runs 2,000 futures for every option.
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mt-7 flex gap-3">
-          <LinkButton href="/studio/demo?mock=1" size="lg" variant="accent">Open the demo <ArrowRight size={16} /></LinkButton>
-          <Button size="lg" variant="secondary" onClick={onCreate}><Plus size={16} /> New studio</Button>
-        </motion.div>
-        <div className="mt-10 grid max-w-xl grid-cols-4 gap-6">
-          {[
-            { I: Map, t: 'Define', d: 'sourced market' },
-            { I: Network, t: 'Research', d: 'verified clips' },
-            { I: Users, t: 'Crowd', d: 'cited mindsets' },
-            { I: Gavel, t: 'Decide', d: '2k futures' }
-          ].map(({ I, t, d }, i) => (
-            <motion.div key={t} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 + i * 0.08 }} className="">
-              <div className="font-mono text-[10.5px] text-zinc-600">0{i + 1}</div>
-              <div className="mt-1 text-[13px] font-semibold text-zinc-100">{t}</div>
-              <div className="text-[12px] text-zinc-500">{d}</div>
-            </motion.div>
-          ))}
+    <section className="grid grid-cols-1 items-center gap-14 py-20 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">Decision lab · simulated market</div>
+        <h1 className="mt-5 text-[64px] font-semibold leading-none tracking-[-0.045em] text-ink">agora</h1>
+        <p className="mt-6 max-w-lg text-[19px] leading-relaxed text-muted">
+          Test a business decision on a simulated market before you make it. Research agents gather cited evidence, build buyer mindsets, and run 2,000 futures for every option.
+        </p>
+        <div className="mt-9 flex gap-3">
+          <Button size="lg" onClick={onCreate}>Start a studio <ArrowRight size={16} /></Button>
+          <Button size="lg" variant="secondary" onClick={onSample}>Load sample brand</Button>
         </div>
+        <Link href="/studio/demo?mock=1" className="mt-5 inline-block font-mono text-[12px] text-accent hover:underline">Or open the live demo →</Link>
       </div>
-      <div className="relative hidden lg:block">
-        <div className="absolute inset-0 opacity-60"><Radar /></div>
-        <div className="relative"><ParallaxStack /></div>
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-[#ffffff] p-2 lg:block">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/northside-lifestyle.jpg" alt="Northside cold brew" className="aspect-[4/3] w-full rounded-xl object-cover" />
+      </div>
+    </section>
+  )
+}
+
+const STEPS = [
+  { img: '/art/illo-swarm.jpg', t: 'Research swarm', d: 'Parallel agents search the web, read sources and clip only quotes they can verify.' },
+  { img: '/art/illo-society.jpg', t: 'Buyer mindsets', d: 'Evidence becomes a crowd of cited buyer segments: price-sensitive, loyal, curious.' },
+  { img: '/art/illo-multiverse.jpg', t: '2,000 futures', d: 'Every option runs through thousands of simulated weeks so you see the spread, not a guess.' },
+  { img: '/art/illo-brain.jpg', t: 'A clear verdict', d: 'One recommendation, its risk, and the evidence behind it. Then backtest against reality.' }
+]
+function Steps() {
+  return (
+    <section className="mt-28">
+      <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">How it works</div>
+      <h2 className="mt-3 text-[28px] font-semibold tracking-[-0.03em] text-ink">Four steps, one decision.</h2>
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((s, i) => (
+          <div key={s.t} className="rounded-xl border border-line bg-[#ffffff] p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.img} alt="" className="aspect-square w-full rounded-lg object-cover" />
+            <div className="px-2 pb-2 pt-4">
+              <div className="font-mono text-[11px] text-zinc-500">0{i + 1}</div>
+              <div className="mt-1 text-[15px] font-semibold text-ink">{s.t}</div>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{s.d}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   )
 }
 
 const NODES = [
-  { a: 20, r: 0.42, c: '#3fd9a8', l: 'VOICE' }, { a: 70, r: 0.7, c: '#3fd9a8', l: 'REDDIT' }, { a: 115, r: 0.5, c: '#e2b55c', l: 'PRICING' },
-  { a: 160, r: 0.82, c: '#3fd9a8', l: 'MARKET' }, { a: 205, r: 0.36, c: '#e5788a', l: 'ANALOGS' }, { a: 250, r: 0.64, c: '#5cc596', l: 'SCIENCE' },
-  { a: 295, r: 0.86, c: '#e2b55c', l: 'MENUS' }, { a: 335, r: 0.58, c: '#3fd9a8', l: 'Q-COMM' }
+  { a: 20, r: 0.42, c: '#1d4ed8', l: 'VOICE' }, { a: 70, r: 0.7, c: '#1d4ed8', l: 'REDDIT' }, { a: 115, r: 0.5, c: '#a16207', l: 'PRICING' },
+  { a: 160, r: 0.82, c: '#1d4ed8', l: 'MARKET' }, { a: 205, r: 0.36, c: '#b91c1c', l: 'ANALOGS' }, { a: 250, r: 0.64, c: '#15803d', l: 'SCIENCE' },
+  { a: 295, r: 0.86, c: '#a16207', l: 'MENUS' }, { a: 335, r: 0.58, c: '#1d4ed8', l: 'Q-COMM' }
 ]
 const rd = (n: number) => Math.round(n * 100) / 100
 function Radar() {
@@ -131,15 +141,15 @@ function Radar() {
     <div className="relative mx-auto aspect-square w-full max-w-[420px]" aria-hidden>
       <svg viewBox="0 0 420 420" className="h-full w-full">
         <defs>
-          <radialGradient id="rg"><stop offset="0" stopColor="#3fd9a8" stopOpacity=".12" /><stop offset="1" stopColor="#3fd9a8" stopOpacity="0" /></radialGradient>
-          <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stopColor="#3fd9a8" stopOpacity="0" /><stop offset="1" stopColor="#3fd9a8" stopOpacity=".35" /></linearGradient>
+          <radialGradient id="rg"><stop offset="0" stopColor="#1d4ed8" stopOpacity=".12" /><stop offset="1" stopColor="#1d4ed8" stopOpacity="0" /></radialGradient>
+          <linearGradient id="sw" x1="0" x2="1"><stop offset="0" stopColor="#1d4ed8" stopOpacity="0" /><stop offset="1" stopColor="#1d4ed8" stopOpacity=".35" /></linearGradient>
         </defs>
         <circle cx={C} cy={C} r={R} fill="url(#rg)" />
-        {[0.25, 0.5, 0.75, 1].map((k) => <circle key={k} cx={C} cy={C} r={R * k} fill="none" stroke="rgba(255,255,255,.08)" strokeDasharray={k === 1 ? '' : '2 4'} />)}
-        {[0, 45, 90, 135].map((a) => <line key={a} x1={rd(C - R * Math.cos((a * Math.PI) / 180))} y1={rd(C - R * Math.sin((a * Math.PI) / 180))} x2={rd(C + R * Math.cos((a * Math.PI) / 180))} y2={rd(C + R * Math.sin((a * Math.PI) / 180))} stroke="rgba(255,255,255,.05)" />)}
+        {[0.25, 0.5, 0.75, 1].map((k) => <circle key={k} cx={C} cy={C} r={R * k} fill="none" stroke="rgba(28,25,23,.08)" strokeDasharray={k === 1 ? '' : '2 4'} />)}
+        {[0, 45, 90, 135].map((a) => <line key={a} x1={rd(C - R * Math.cos((a * Math.PI) / 180))} y1={rd(C - R * Math.sin((a * Math.PI) / 180))} x2={rd(C + R * Math.cos((a * Math.PI) / 180))} y2={rd(C + R * Math.sin((a * Math.PI) / 180))} stroke="rgba(28,25,23,.05)" />)}
         <g className="sweep" style={{ transformOrigin: `${C}px ${C}px`, opacity: 0.5 }}>
           <path d={`M${C} ${C} L${C + R} ${C} A${R} ${R} 0 0 0 ${rd(C + R * Math.cos(-0.6))} ${rd(C + R * Math.sin(-0.6))} Z`} fill="url(#sw)" />
-          <line x1={C} y1={C} x2={C + R} y2={C} stroke="#3fd9a8" strokeOpacity=".8" />
+          <line x1={C} y1={C} x2={C + R} y2={C} stroke="#1d4ed8" strokeOpacity=".8" />
         </g>
         {NODES.map((n, i) => {
           const x = rd(C + R * n.r * Math.cos((n.a * Math.PI) / 180)), y = rd(C + R * n.r * Math.sin((n.a * Math.PI) / 180))
@@ -152,9 +162,9 @@ function Radar() {
             </g>
           )
         })}
-        <circle cx={C} cy={C} r={7} fill="#1c2a30" stroke="#3fd9a8" strokeWidth={1.5} />
-        <circle cx={C} cy={C} r={2.5} fill="#3fd9a8" />
-        <text x={C} y={C + 22} fontSize={9} textAnchor="middle" fill="#93ebcd" className="font-mono">MANAGER</text>
+        <circle cx={C} cy={C} r={7} fill="#ffffff" stroke="#1d4ed8" strokeWidth={1.5} />
+        <circle cx={C} cy={C} r={2.5} fill="#1d4ed8" />
+        <text x={C} y={C + 22} fontSize={9} textAnchor="middle" fill="#1d4ed8" className="font-mono">MANAGER</text>
       </svg>
       <div className="absolute bottom-0 left-0 right-0 flex justify-between font-mono text-[10px] text-zinc-600"><span>SWARM · 8 LANES</span><span>VERIFY ≥ 0.9</span></div>
     </div>
@@ -219,7 +229,7 @@ function Ring({ pct }: { pct: number }) {
   const c = 2 * Math.PI * r
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" className="shrink-0 -rotate-90" aria-label={`${Math.round(pct * 100)}% of market defined`}>
-      <circle cx="18" cy="18" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="3" />
+      <circle cx="18" cy="18" r={r} fill="none" stroke="rgba(28,25,23,.08)" strokeWidth="3" />
       <circle cx="18" cy="18" r={r} fill="none" stroke={pct === 1 ? '#10b981' : '#0ea5e9'} strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} />
     </svg>
   )
@@ -233,7 +243,7 @@ function Spark({ runs }: { runs: Studio['runs'] }) {
   const d = pts.map((n, i) => `${(i / (pts.length - 1)) * 100},${22 - (n / max) * 18}`).join(' ')
   return (
     <div className="mt-2 flex items-center gap-2">
-      <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="h-6 flex-1"><polyline points={d} fill="none" stroke="#3fd9a8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /><polygon points={`0,24 ${d} 100,24`} fill="#3fd9a8" opacity=".1" /></svg>
+      <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="h-6 flex-1"><polyline points={d} fill="none" stroke="#1d4ed8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /><polygon points={`0,24 ${d} 100,24`} fill="#1d4ed8" opacity=".1" /></svg>
       <span className="font-mono text-[10px] text-zinc-500">{v[v.length - 1]} clips</span>
     </div>
   )

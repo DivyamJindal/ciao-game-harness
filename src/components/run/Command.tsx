@@ -97,12 +97,12 @@ const TOP = 30, LABEL = 190
 function Marker({ k, x, y, color }: { k: TStep['kind']; x: number; y: number; color: string }) {
   switch (k) {
     case 'search': return <rect x={x - 3.5} y={y - 3.5} width={7} height={7} transform={`rotate(45 ${x} ${y})`} fill="none" stroke={color} strokeWidth={1.4} />
-    case 'read': return <circle cx={x} cy={y} r={3.6} fill="#1c2a30" stroke={color} strokeWidth={1.4} />
-    case 'clip': return <><circle cx={x} cy={y} r={7} fill="#5cc596" opacity={0.18} /><circle cx={x} cy={y} r={4.2} fill="#5cc596" /></>
-    case 'reject': return <path d={`M${x - 3.5} ${y - 3.5}L${x + 3.5} ${y + 3.5}M${x + 3.5} ${y - 3.5}L${x - 3.5} ${y + 3.5}`} stroke="#e5788a" strokeWidth={2} />
+    case 'read': return <circle cx={x} cy={y} r={3.6} fill="#ffffff" stroke={color} strokeWidth={1.4} />
+    case 'clip': return <><circle cx={x} cy={y} r={7} fill="#15803d" opacity={0.18} /><circle cx={x} cy={y} r={4.2} fill="#15803d" /></>
+    case 'reject': return <path d={`M${x - 3.5} ${y - 3.5}L${x + 3.5} ${y + 3.5}M${x + 3.5} ${y - 3.5}L${x - 3.5} ${y + 3.5}`} stroke="#b91c1c" strokeWidth={2} />
     case 'report': return <rect x={x - 4} y={y - 4} width={8} height={8} fill={color} />
-    case 'steer': return <path d={`M${x} ${y - 5}L${x + 5} ${y + 4}L${x - 5} ${y + 4}Z`} fill="#e2b55c" />
-    case 'error': return <circle cx={x} cy={y} r={4} fill="#e5788a" />
+    case 'steer': return <path d={`M${x} ${y - 5}L${x + 5} ${y + 4}L${x - 5} ${y + 4}Z`} fill="#a16207" />
+    case 'error': return <circle cx={x} cy={y} r={4} fill="#b91c1c" />
     default: return <circle cx={x} cy={y} r={1.6} fill={color} opacity={0.7} />
   }
 }
@@ -143,30 +143,30 @@ export const Swimlanes = memo(function Swimlanes({ s, elapsed, selected, onSelec
     <div ref={wrap} className="relative h-full overflow-y-auto overflow-x-hidden scroll-thin">
       <svg width={w} height={H} className="block select-none">
         <defs>
-          <linearGradient id="nowg" x1="0" x2="1"><stop offset="0" stopColor="#3fd9a8" stopOpacity="0" /><stop offset="1" stopColor="#3fd9a8" stopOpacity=".18" /></linearGradient>
+          <linearGradient id="nowg" x1="0" x2="1"><stop offset="0" stopColor="#1d4ed8" stopOpacity="0" /><stop offset="1" stopColor="#1d4ed8" stopOpacity=".18" /></linearGradient>
         </defs>
         {/* time grid */}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={X(t)} x2={X(t)} y1={TOP - 6} y2={H} stroke="rgba(255,255,255,.05)" />
+            <line x1={X(t)} x2={X(t)} y1={TOP - 6} y2={H} stroke="rgba(28,25,23,.05)" />
             <text x={X(t) + 3} y={12} className="fill-zinc-600 font-mono" fontSize={9.5}>{fmtT(t)}</text>
           </g>
         ))}
         {/* stage markers */}
         {Object.entries(s.stageAt ?? {}).map(([st, t], i) => (
           <g key={st}>
-            <line x1={X(t)} x2={X(t)} y1={14} y2={H} stroke="#3fd9a8" strokeOpacity={0.35} strokeDasharray="2 3" />
-            <text x={X(t) + 3} y={i % 2 ? 27 : 20} fontSize={8.5} className="font-mono uppercase" fill="#93ebcd">{st}</text>
+            <line x1={X(t)} x2={X(t)} y1={14} y2={H} stroke="#1d4ed8" strokeOpacity={0.35} strokeDasharray="2 3" />
+            <text x={X(t) + 3} y={i % 2 ? 27 : 20} fontSize={8.5} className="font-mono uppercase" fill="#1d4ed8">{st}</text>
           </g>
         ))}
         {/* row stripes */}
         {rows.map((id, i) => (
-          <rect key={id} x={0} y={TOP + ROW * (i + 1)} width={w} height={ROW} fill={selected === id ? 'rgba(63,217,168,.08)' : i % 2 ? 'rgba(255,255,255,.015)' : 'transparent'} />
+          <rect key={id} x={0} y={TOP + ROW * (i + 1)} width={w} height={ROW} fill={selected === id ? 'rgba(63,217,168,.08)' : i % 2 ? 'rgba(28,25,23,.015)' : 'transparent'} />
         ))}
         {/* manager trunk */}
         <rect x={0} y={TOP} width={w} height={ROW} fill="rgba(167,139,250,.06)" />
-        <text x={10} y={mgrY + 3.5} fontSize={11} className="font-mono" fill="#e4e4e7">◆ MANAGER</text>
-        <line x1={X(0)} x2={X(elapsed)} y1={mgrY} y2={mgrY} stroke="#3fd9a8" strokeWidth={2.5} strokeLinecap="round" />
+        <text x={10} y={mgrY + 3.5} fontSize={11} className="font-mono" fill="#1c1917">◆ MANAGER</text>
+        <line x1={X(0)} x2={X(elapsed)} y1={mgrY} y2={mgrY} stroke="#1d4ed8" strokeWidth={2.5} strokeLinecap="round" />
         <text x={LABEL - 8} y={mgrY + 3.5} fontSize={9} textAnchor="end" className="font-mono" fill="#71717a">{mgrMarks} msg</text>
         {/* branches + lanes */}
         {rows.map((id, i) => {
@@ -195,15 +195,15 @@ export const Swimlanes = memo(function Swimlanes({ s, elapsed, selected, onSelec
                 <rect x={0} y={y - ROW / 2} width={LABEL - 4} height={ROW} fill="transparent" />
                 <rect x={8} y={y - 6} width={3} height={12} rx={1} fill={m.color} />
                 <text x={16} y={y + 3.5} fontSize={10} className="font-mono" fill="#71717a">{id}</text>
-                <text x={40} y={y + 3.5} fontSize={11} fill={selected === id ? '#fff' : '#d4d4d8'}>{a.title.length > 20 ? a.title.slice(0, 19) + '…' : a.title}</text>
-                <text x={LABEL - 8} y={y + 3.5} fontSize={9.5} textAnchor="end" className="font-mono" fill={a.clips ? '#5cc596' : '#52525b'}>{a.clips}✓{a.rejects ? ` ${a.rejects}✕` : ''}</text>
+                <text x={40} y={y + 3.5} fontSize={11} fill={selected === id ? '#1c1917' : '#57534e'}>{a.title.length > 20 ? a.title.slice(0, 19) + '…' : a.title}</text>
+                <text x={LABEL - 8} y={y + 3.5} fontSize={9.5} textAnchor="end" className="font-mono" fill={a.clips ? '#15803d' : '#52525b'}>{a.clips}✓{a.rejects ? ` ${a.rejects}✕` : ''}</text>
               </g>
             </g>
           )
         })}
         {/* now line */}
-        {live && <><rect x={X(elapsed) - 30} y={TOP} width={30} height={H - TOP} fill="url(#nowg)" /><line x1={X(elapsed)} x2={X(elapsed)} y1={TOP - 4} y2={H} stroke="#3fd9a8" strokeOpacity={0.7} /></>}
-        <line x1={LABEL - 2} x2={LABEL - 2} y1={TOP} y2={H} stroke="rgba(255,255,255,.08)" />
+        {live && <><rect x={X(elapsed) - 30} y={TOP} width={30} height={H - TOP} fill="url(#nowg)" /><line x1={X(elapsed)} x2={X(elapsed)} y1={TOP - 4} y2={H} stroke="#1d4ed8" strokeOpacity={0.7} /></>}
+        <line x1={LABEL - 2} x2={LABEL - 2} y1={TOP} y2={H} stroke="rgba(28,25,23,.08)" />
       </svg>
       {hover && (
         <div className="pointer-events-none absolute z-20 max-w-[340px] rounded-md border border-white/15 bg-zinc-950/95 px-2.5 py-2 text-[11.5px] shadow-2xl" style={{ left: Math.min(hover.x + 12, w - 350), top: hover.y + 10 }}>
@@ -280,22 +280,22 @@ export const SourceMap = memo(function SourceMap({ evidence, rejected, geography
       <svg viewBox={vb} preserveAspectRatio="xMidYMid meet" className="h-full w-full transition-all">
         <defs>
            <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="rgba(148,163,184,.55)" /></pattern>
-          <radialGradient id="homeglow"><stop offset="0" stopColor="#3fd9a8" stopOpacity=".45" /><stop offset="1" stopColor="#3fd9a8" stopOpacity="0" /></radialGradient>
+          <radialGradient id="homeglow"><stop offset="0" stopColor="#1d4ed8" stopOpacity=".45" /><stop offset="1" stopColor="#1d4ed8" stopOpacity="0" /></radialGradient>
         </defs>
         <path d={LAND_PATH} fill="url(#dots)" stroke="rgba(148,163,184,.35)" strokeWidth={0.4} />
-        {[...Array(7)].map((_, i) => <line key={i} x1={0} x2={1000} y1={(i + 1) * 62.5} y2={(i + 1) * 62.5} stroke="rgba(255,255,255,.03)" />)}
+        {[...Array(7)].map((_, i) => <line key={i} x1={0} x2={1000} y1={(i + 1) * 62.5} y2={(i + 1) * 62.5} stroke="rgba(28,25,23,.03)" />)}
         {pts.map((p) => {
           const mx = (hx + p.x) / 2, my = Math.min(hy, p.y) - 30 - Math.abs(hx - p.x) * 0.12
-          const col = p.rejected ? '#e5788a' : laneMeta(p.lane).color
+          const col = p.rejected ? '#b91c1c' : laneMeta(p.lane).color
           const len = Math.hypot(p.x - hx, p.y - hy) * 1.4 + 20
           return <path key={'a' + p.id} d={`M${hx} ${hy} Q ${mx} ${my} ${p.x} ${p.y}`} fill="none" stroke={col} strokeOpacity={hov === p.id ? 0.9 : 0.35} strokeWidth={(hov === p.id ? 1.4 : 0.8) * k} className="draw" style={{ ['--len' as string]: len }} />
         })}
         <circle cx={hx} cy={hy} r={26 * k} fill="url(#homeglow)" />
-        <circle cx={hx} cy={hy} r={3 * k} fill="#3fd9a8" />
-        <circle cx={hx} cy={hy} r={6 * k} fill="none" stroke="#3fd9a8" strokeWidth={k} opacity={0.6} />
-        <text x={hx + 7 * k} y={hy + 14 * k} fontSize={9 * k} className="font-mono" fill="#93ebcd">{home[2].toUpperCase()}</text>
+        <circle cx={hx} cy={hy} r={3 * k} fill="#1d4ed8" />
+        <circle cx={hx} cy={hy} r={6 * k} fill="none" stroke="#1d4ed8" strokeWidth={k} opacity={0.6} />
+        <text x={hx + 7 * k} y={hy + 14 * k} fontSize={9 * k} className="font-mono" fill="#1d4ed8">{home[2].toUpperCase()}</text>
         {pts.map((p) => {
-          const col = p.rejected ? '#e5788a' : laneMeta(p.lane).color
+          const col = p.rejected ? '#b91c1c' : laneMeta(p.lane).color
           return (
             <motion.g key={p.id} initial={{ opacity: 0, scale: 1.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2, delay: 0.35 }} style={{ transformOrigin: `${p.x}px ${p.y}px` }}
               className="cursor-pointer" onMouseEnter={() => setHov(p.id)} onMouseLeave={() => setHov(undefined)} onClick={() => !p.rejected && onPick(p.id)}>
@@ -358,14 +358,14 @@ export const EvidenceHeat = memo(function EvidenceHeat({ evidence, evAt, span, f
             return (
               <button key={st} type="button" title={`${l.label} · ${st}: ${n}`} onClick={() => on({ lane: l.id, stance: st })}
                 className={cx('min-h-[18px] rounded-[2px] font-mono text-[10px] transition hover:ring-1 hover:ring-white/50', sel && 'ring-1 ring-white')}
-                style={{ background: n ? `rgba(${ST_C[st]},${0.15 + 0.75 * (n / max)})` : 'rgba(255,255,255,.03)', color: n / max > 0.5 ? '#1c2a30' : '#d4d4d8' }}>{n || ''}</button>
+                style={{ background: n ? `rgba(${ST_C[st]},${0.15 + 0.75 * (n / max)})` : 'rgba(28,25,23,.03)', color: n / max > 0.5 ? '#ffffff' : '#57534e' }}>{n || ''}</button>
             )
           })}
           <span />
           {time[i].map((n, b) => (
             <button key={b} type="button" title={`${l.label} · ${fmtT((span / B) * b)}–${fmtT((span / B) * (b + 1))}: ${n}`} onClick={() => on({ lane: l.id, bucket: b })}
               className={cx('min-h-[18px] rounded-[2px] transition hover:ring-1 hover:ring-white/50', filter?.lane === l.id && filter?.bucket === b && 'ring-1 ring-white')}
-              style={{ background: n ? laneMeta(l.id).color : 'rgba(255,255,255,.03)', opacity: n ? 0.3 + 0.7 * (n / tmax) : 1 }} />
+              style={{ background: n ? laneMeta(l.id).color : 'rgba(28,25,23,.03)', opacity: n ? 0.3 + 0.7 * (n / tmax) : 1 }} />
           ))}
         </div>
       ))}
@@ -396,7 +396,7 @@ export const ReactionHeat = memo(function ReactionHeat({ mindsets, panel, decisi
                 className="relative flex min-h-[20px] overflow-hidden rounded-[2px] hover:ring-1 hover:ring-white/60" style={{ background: g ? `rgba(92,197,150,${a * 0.5})` : `rgba(229,120,138,${a * 0.55})` }}>
                 {/* stacked reaction bar */}
                 <span className="absolute inset-x-0 bottom-0 flex h-[4px]">
-                  <span style={{ flex: c.probs.more, background: '#5cc596' }} /><span style={{ flex: c.probs.same, background: '#71717a' }} /><span style={{ flex: c.probs.less, background: '#e2b55c' }} /><span style={{ flex: c.probs.switch, background: '#e5788a' }} />
+                  <span style={{ flex: c.probs.more, background: '#15803d' }} /><span style={{ flex: c.probs.same, background: '#71717a' }} /><span style={{ flex: c.probs.less, background: '#a16207' }} /><span style={{ flex: c.probs.switch, background: '#b91c1c' }} />
                 </span>
                 <span className="m-auto font-mono text-[10px] text-white/90">{(net * 100).toFixed(0)}</span>
               </motion.button>
@@ -426,7 +426,7 @@ export function ClipCard({ e, rejected, flash, onClick }: { e: Evidence | Rej; r
     <motion.div layout initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }}
       id={`ev-${e.id}`} onClick={onClick}
       className={cx('group relative cursor-pointer border-b border-white/[0.06] py-2 pl-3 pr-2 transition hover:bg-white/[0.03]', flash && 'fill-flash', rejected && 'opacity-70')}>
-      <span className="absolute inset-y-2 left-0 w-[2px] rounded" style={{ background: rejected ? '#e5788a' : m.color }} />
+      <span className="absolute inset-y-2 left-0 w-[2px] rounded" style={{ background: rejected ? '#b91c1c' : m.color }} />
       <div className="flex items-center gap-1.5 font-mono text-[10px] text-zinc-500">
         <Fav url={e.url} size={13} />
         <span className="truncate">{domain(e.url)}</span>

@@ -23,18 +23,21 @@ function htmlToText(html: string): string {
     .trim()
 }
 
+const BLOCKED = new net.BlockList()
+for (const [ip, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['224.0.0.0', 3]] as const)
+  BLOCKED.addSubnet(ip, bits, 'ipv4')
+for (const [ip, bits] of [['::', 128], ['::1', 128], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['64:ff9b::', 96], ['ff00::', 8]] as const)
+  BLOCKED.addSubnet(ip, bits, 'ipv6')
+
 function privateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number)
-    return (
-      a === 0 || a === 10 || a === 127 || a >= 224 ||
-      (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)
-    )
+  if (net.isIPv4(ip)) return BLOCKED.check(ip, 'ipv4')
+  // IPv4-mapped/compatible IPv6 (::ffff:a.b.c.d, ::a.b.c.d or hex form): re-check the embedded IPv4.
+  const m = ip.toLowerCase().match(/^::(?:ffff:)?(?:(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/)
+  if (m) {
+    const v4 = m[1] ?? [parseInt(m[2], 16) >> 8, parseInt(m[2], 16) & 255, parseInt(m[3], 16) >> 8, parseInt(m[3], 16) & 255].join('.')
+    return BLOCKED.check(v4, 'ipv4')
   }
-  const v = ip.toLowerCase()
-  if (v.startsWith('::ffff:')) return privateIp(v.slice(7))
-  return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80')
+  return BLOCKED.check(ip, 'ipv6')
 }
 
 /** SSRF guard: only public http(s) hosts; blocks localhost, private, link-local and metadata addresses. */

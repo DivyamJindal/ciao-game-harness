@@ -2,8 +2,8 @@
 import type { ReactNode } from 'react'
 import type { Variant } from '@/lib/types'
 
-export const MINDSET_COLORS = ['#62b8d4', '#5cc596', '#a597ec', '#e2b55c', '#e5788a', '#5cc2b5', '#8d93e8', '#a9c46a']
-export const VARIANT_COLORS = ['#5cc596', '#62b8d4', '#a597ec', '#e2b55c', '#e5788a', '#5cc2b5']
+export const MINDSET_COLORS = ['#62b8d4', '#15803d', '#a597ec', '#a16207', '#b91c1c', '#5cc2b5', '#8d93e8', '#a9c46a']
+export const VARIANT_COLORS = ['#15803d', '#62b8d4', '#a597ec', '#a16207', '#b91c1c', '#5cc2b5']
 export const SQ_COLOR = '#71717a'
 
 /** Stable colour per variant: status quo is gray, challengers cycle through accents. */
@@ -16,7 +16,7 @@ export function variantColor(variants: Variant[], id: string) {
 
 export function Glass({ title, subtitle, right, children, className = '' }: { title?: ReactNode; subtitle?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-white/[0.06] bg-[oklch(0.255_0.024_230)] ${className}`}>
+    <section className={`rounded-lg border border-white/[0.06] bg-[#ffffff] ${className}`}>
       {(title || right) && (
         <header className="flex items-start justify-between gap-4 px-5 pt-4">
           <div>

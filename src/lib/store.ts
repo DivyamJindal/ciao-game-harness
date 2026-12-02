@@ -30,9 +30,9 @@ export function listStudios(): Studio[] {
   }
   // migrate older seeded demo studios: add the SKU catalogue once
   const d = all.find((s) => s.id === 'demo')
-  if (d && (!d.product.skus || !d.product.skus[0]?.image)) {
+  if (d && (!d.product.skus || !d.product.skus[0]?.image || d.product.skus[0].image.endsWith('.png'))) {
     const seed = demoStudio().product
-    const next = all.map((s) => (s.id === 'demo' ? { ...s, product: { ...s.product, skus: seed.skus, images: s.product.images?.length ? s.product.images : seed.images } } : s))
+    const next = all.map((s) => (s.id === 'demo' ? { ...s, product: { ...s.product, skus: seed.skus, images: s.product.images?.length && !s.product.images[0].endsWith('.png') ? s.product.images : seed.images } } : s))
     write(next)
     return next
   }
@@ -143,11 +143,11 @@ export function demoStudio(): Studio {
       stage: 'launched',
       knownNumbers: '~9,000 cups/week, 38% 30-day repeat',
       skus: [
-        { id: 'sku_350', name: 'Cold Brew 350ml', price: 250, currency: 'INR', notes: 'Hero SKU · café + delivery', image: '/art/northside-350ml.png' },
-        { id: 'sku_500', name: 'Cold Brew 500ml bottle', price: 320, currency: 'INR', notes: 'Large · mostly delivery', image: '/art/northside-500ml.png' },
-        { id: 'sku_can', name: 'Cold Brew Can 250ml', price: 180, currency: 'INR', notes: 'Blinkit quick-commerce', image: '/art/northside-can-250ml.png' }
+        { id: 'sku_350', name: 'Cold Brew 350ml', price: 250, currency: 'INR', notes: 'Hero SKU · café + delivery', image: '/art/northside-350ml.jpg' },
+        { id: 'sku_500', name: 'Cold Brew 500ml bottle', price: 320, currency: 'INR', notes: 'Large · mostly delivery', image: '/art/northside-500ml.jpg' },
+        { id: 'sku_can', name: 'Cold Brew Can 250ml', price: 180, currency: 'INR', notes: 'Blinkit quick-commerce', image: '/art/northside-can-250ml.jpg' }
       ],
-      images: ['/art/northside-lifestyle.png']
+      images: ['/art/northside-lifestyle.jpg']
     },
     market: {
       geography: f('Bengaluru, urban — Indiranagar, Koramangala, HSR, Whitefield'),

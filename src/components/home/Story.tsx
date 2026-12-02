@@ -9,7 +9,7 @@ export function Art({ src, className = '', style }: { src: string; className?: s
   return ok ? <img src={src} alt="" aria-hidden className={className} style={style} onError={() => setOk(false)} /> : null
 }
 
-const G = '#3fd9a8', G2 = '#93ebcd', DIM = 'rgba(200,230,240,.16)'
+const G = '#1d4ed8', G2 = '#1d4ed8', DIM = 'rgba(28,25,23,.16)'
 
 function Swarm() {
   const lanes = [40, 80, 120, 160, 200]
@@ -56,7 +56,7 @@ function Multiverse() {
       {paths.map((d, i) => (
         <motion.path key={i} d={d} fill="none" stroke={i === 11 ? G : DIM} strokeWidth={i === 11 ? 2 : 1} initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, delay: i * 0.03, ease: [0.2, 0, 0, 1] }} />
       ))}
-      <text x="22" y="230" fontSize="10" fill="rgba(200,230,240,.5)" className="font-mono">W01 ··· W12 · 2,000 worlds · one path highlighted</text>
+      <text x="22" y="230" fontSize="10" fill="rgba(28,25,23,.5)" className="font-mono">W01 ··· W12 · 2,000 worlds · one path highlighted</text>
     </svg>
   )
 }
@@ -74,10 +74,10 @@ function Backtest() {
     <svg viewBox="0 0 420 240" className="w-full">
       {[0, 1, 2, 3].map((i) => (
         <motion.g key={i} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-          <rect x={20 + i * 100} y={50} width={86} height={130} rx={6} fill="rgba(255,255,255,.03)" stroke={DIM} />
+          <rect x={20 + i * 100} y={50} width={86} height={130} rx={6} fill="rgba(28,25,23,.03)" stroke={DIM} />
           <line x1={32 + i * 100} x2={92 + i * 100} y1={74} y2={74} stroke={DIM} />
           <line x1={32 + i * 100} x2={78 + i * 100} y1={86} y2={86} stroke={DIM} />
-          <text x={32 + i * 100} y={160} fontSize={18} className="font-mono" fill={i === 2 ? '#e5788a' : G}>{i === 2 ? '✕' : '✓'}</text>
+          <text x={32 + i * 100} y={160} fontSize={18} className="font-mono" fill={i === 2 ? '#b91c1c' : G}>{i === 2 ? '✕' : '✓'}</text>
         </motion.g>
       ))}
     </svg>
@@ -102,13 +102,13 @@ export function Story() {
       </svg>
       {STEPS.map(({ k, t, d, V, art }, i) => (
         <div key={k} className="relative grid min-h-[60vh] grid-cols-1 items-center gap-10 py-14 pl-14 lg:grid-cols-2">
-          <span className="absolute left-[18px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border border-accent bg-[oklch(0.215_0.024_230)]" />
+          <span className="absolute left-[18px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border border-accent bg-[#ffffff]" />
           <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-15%' }} transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }} className={i % 2 ? 'lg:order-2' : ''}>
             <div className="font-mono text-[11px] text-accent">{k}</div>
             <h3 className="mt-2 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-zinc-100">{t}</h3>
             <p className="mt-3 max-w-md text-[14px] leading-relaxed text-zinc-400">{d}</p>
           </motion.div>
-          <div className="relative rounded-xl border border-white/[0.07] bg-[oklch(0.255_0.024_230)] p-5">
+          <div className="relative rounded-xl border border-white/[0.07] bg-[#ffffff] p-5">
             <Art src={art} className="pointer-events-none absolute -right-6 -top-10 w-40 opacity-90 drop-shadow-2xl" />
             <V />
           </div>

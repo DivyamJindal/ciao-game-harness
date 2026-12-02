@@ -52,7 +52,7 @@ export function Catalogue({ product, onChange }: { product: Product; onChange: (
   const skuPhoto = async (i: number, f?: File) => { if (f) setSku(i, { image: await toDataUrl(f, 400) }) }
 
   return (
-    <div className="mt-5 space-y-4 border-t hairline pt-4">
+    <div className="mt-8 space-y-8 border-t hairline pt-6">
       {/* photos */}
       <div>
         <div className="mb-2 flex items-center justify-between">
@@ -67,7 +67,7 @@ export function Catalogue({ product, onChange }: { product: Product; onChange: (
             onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files) }}
-            className={cx('flex h-28 w-44 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed text-[12px] transition',
+            className={cx('flex h-36 w-44 shrink-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-dashed text-[12px] transition',
               drag ? 'border-accent bg-accent/10 text-accent' : 'border-white/15 text-zinc-500 hover:border-white/30 hover:text-zinc-200')}>
             <Upload size={18} />
             <span>Drop photos or click</span>
@@ -75,10 +75,10 @@ export function Catalogue({ product, onChange }: { product: Product; onChange: (
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && addFiles(e.target.files)} />
           <AnimatePresence>
             {images.map((src, i) => (
-              <motion.div key={src.slice(-40) + i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-md ring-1 ring-white/10">
+              <motion.div key={src.slice(-40) + i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="group relative h-36 w-48 shrink-0 overflow-hidden rounded-lg ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt="" className="h-full w-full object-cover" />
-                {i === 0 && <span className="absolute left-1 top-1 rounded-sm bg-black/70 px-1 font-mono text-[9px] text-accent">HERO</span>}
+                {i === 0 && <span className="absolute left-2 top-2 rounded bg-[#ffffff] px-1.5 py-0.5 font-mono text-[9.5px] text-ink">HERO</span>}
                 <button type="button" aria-label="Remove photo" onClick={() => onChange({ ...product, images: images.filter((_, j) => j !== i) })} className="absolute right-1 top-1 rounded-sm bg-black/70 p-0.5 text-zinc-300 opacity-0 transition group-hover:opacity-100 hover:text-rose-300"><X size={12} /></button>
               </motion.div>
             ))}
@@ -94,13 +94,16 @@ export function Catalogue({ product, onChange }: { product: Product; onChange: (
           <span className="label">Models / SKUs · {skus.length}</span>
           <button type="button" onClick={addSku} className="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[12px] text-accent hover:bg-accent/10"><Plus size={12} /> Add model</button>
         </div>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <AnimatePresence initial={false}>
             {skus.map((k, i) => (
-              <motion.div key={k.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="group flex gap-2.5 rounded-md border border-white/[0.08] bg-white/[0.02] p-2 transition hover:border-white/20">
-                <label className="relative cursor-pointer" title="Upload model photo">
-                  <ProductThumb src={k.image} name={k.name || 'cup'} size={64} className="ring-1 ring-white/10" />
-                  <span className="absolute inset-0 flex items-center justify-center rounded-[4px] bg-black/60 text-zinc-200 opacity-0 transition group-hover:opacity-100"><ImagePlus size={16} /></span>
+              <motion.div key={k.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="group relative flex flex-col gap-3 rounded-xl border border-line bg-[#ffffff] p-3 transition hover:border-zinc-600">
+                <label className="relative block cursor-pointer overflow-hidden rounded-lg bg-[#f5f5f4]" title="Upload model photo">
+                  {k.image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={k.image} alt={k.name} className="aspect-square w-full object-cover" />
+                    : <div className="flex aspect-square items-center justify-center"><ProductThumb name={k.name || 'cup'} size={96} /></div>}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-zinc-200 opacity-0 transition group-hover:opacity-100"><ImagePlus size={16} /></span>
                   <input type="file" accept="image/*" hidden onChange={(e) => skuPhoto(i, e.target.files?.[0])} />
                 </label>
                 <div className="min-w-0 flex-1 space-y-1">
@@ -113,7 +116,7 @@ export function Catalogue({ product, onChange }: { product: Product; onChange: (
                   </div>
                   <input className={cx(cell, '!text-[11.5px] !text-zinc-400')} value={k.notes ?? ''} placeholder="Notes (channel, pack…)" onChange={(e) => setSku(i, { notes: e.target.value })} />
                 </div>
-                <button type="button" aria-label="Remove model" onClick={() => onChange({ ...product, skus: skus.filter((_, j) => j !== i) })} className="self-start rounded-sm p-1 text-zinc-600 opacity-0 transition group-hover:opacity-100 hover:text-rose-300"><Trash2 size={13} /></button>
+                <button type="button" aria-label="Remove model" onClick={() => onChange({ ...product, skus: skus.filter((_, j) => j !== i) })} className="absolute right-4 top-4 rounded-md bg-[#ffffff] p-1.5 text-zinc-500 opacity-0 transition group-hover:opacity-100 hover:text-rose-300"><Trash2 size={13} /></button>
               </motion.div>
             ))}
           </AnimatePresence>

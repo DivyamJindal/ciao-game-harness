@@ -3,7 +3,7 @@ import { limited } from '@/lib/server/ratelimit'
 import { validateRunRequest } from '@/lib/server/guardrails'
 import type { RunEvent, RunRequest } from '@/lib/types'
 
-export const maxDuration = 600
+export const maxDuration = 300
 
 // Streams the harness as NDJSON (one RunEvent per line). The run keeps an in-memory id for /api/steer.
 export async function POST(request: Request): Promise<Response> {

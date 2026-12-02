@@ -2,7 +2,7 @@
 
 **roadtoycmu** · RTY Buildathon #2 · **Track 02: Research** · Team **Ciao** (Divyam Jindal)
 
-**Live link:** _TBD: added at deploy_ · **Demo video:** _TBD_
+**Live link:** https://agora-ciao.vercel.app · **Demo video:** _TBD_
 
 > You describe your product and market. A manager agent fans out a swarm of research agents across the web. Every quote is verified against the page it came from. The evidence is turned into behaviour-defined consumer mindsets, and thousands of futures are simulated for each option. You get back a decision, a cheap real-world test plan and kill criteria. It is backtested against real launches with known outcomes.
 

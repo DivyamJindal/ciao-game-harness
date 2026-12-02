@@ -140,7 +140,7 @@ function CutPanel({ c, t, setT, now, onPick }: { c: Cut; t: number; setT: (s: nu
   }, [t])
   const elapsed = c.t0 ? Math.floor((now - c.t0) / 1000) : 0
   return (
-    <section className="rounded-lg border border-white/[0.06] bg-[oklch(0.255_0.024_230)] p-4">
+    <section className="rounded-lg border border-white/[0.06] bg-[#ffffff] p-4">
       <div className="mb-3 flex items-center gap-2">
         <span className="kbd !h-5 !min-w-5">{c.key}</span>
         <span className="truncate text-[13px] font-medium text-zinc-200">{c.name ?? `Cut ${c.key}`}</span>
@@ -198,12 +198,12 @@ function Curve({ label, data, secs, t, setT, peaks = [], dips = [], tall }: { la
       <div className="flex justify-between text-[11px]"><span className="text-zinc-400">{label}</span><span className="font-mono tabular-nums text-zinc-500">{(data[t] ?? 0).toFixed(2)}</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mt-0.5 w-full cursor-crosshair" style={{ height: H }}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setT(Math.round(((e.clientX - r.left) / r.width) * (secs - 1))) }}>
-        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#fff" strokeOpacity={0.07} />
-        <path d={`${d}L${W},${y(lo)}L0,${y(lo)}Z`} fill="#3fd9a8" fillOpacity={0.08} />
-        <path d={d} fill="none" stroke="#93ebcd" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
-        {peaks.map((p) => <line key={'p' + p} x1={x(p)} x2={x(p)} y1={0} y2={H} stroke="#5cc596" strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />)}
-        {dips.map((p) => <line key={'d' + p} x1={x(p)} x2={x(p)} y1={0} y2={H} stroke="#e5788a" strokeOpacity={0.6} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />)}
-        <line x1={x(t)} x2={x(t)} y1={0} y2={H} stroke="#fff" strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />
+        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#1c1917" strokeOpacity={0.07} />
+        <path d={`${d}L${W},${y(lo)}L0,${y(lo)}Z`} fill="#1d4ed8" fillOpacity={0.08} />
+        <path d={d} fill="none" stroke="#1d4ed8" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+        {peaks.map((p) => <line key={'p' + p} x1={x(p)} x2={x(p)} y1={0} y2={H} stroke="#15803d" strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />)}
+        {dips.map((p) => <line key={'d' + p} x1={x(p)} x2={x(p)} y1={0} y2={H} stroke="#b91c1c" strokeOpacity={0.6} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />)}
+        <line x1={x(t)} x2={x(t)} y1={0} y2={H} stroke="#1c1917" strokeOpacity={0.6} vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   )

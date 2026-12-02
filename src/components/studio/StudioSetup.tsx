@@ -96,8 +96,8 @@ export function StudioSetup() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-24">
-      <nav className="flex h-16 items-center gap-3">
+    <div className="mx-auto w-full max-w-6xl px-8 pb-24 pt-6">
+      <nav className="hidden">
         <LinkButton href="/" variant="ghost" size="sm" className="!px-2" aria-label="Back to studios"><ArrowLeft size={16} /></LinkButton>
         <Wordmark />
         <span className="text-faint">/</span>
@@ -107,7 +107,7 @@ export function StudioSetup() {
       </nav>
 
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-6">
+        <div className="space-y-10">
           {/* product */}
           <Section n={1} title="Product card" sub="What you sell, how it’s priced, and where it’s bought.">
             <div className="grid grid-cols-2 gap-3">
@@ -202,7 +202,7 @@ export function StudioSetup() {
                 const fld = s.market[f.key]
                 return (
                   <li key={f.key} className="flex items-center gap-2 text-[12.5px]">
-                    <span className={cx('flex h-4 w-4 items-center justify-center rounded-full', ok ? 'bg-emerald-500 text-white' : 'bg-white/[0.06]')}>{ok && <Check size={10} strokeWidth={3} />}</span>
+                    <span className={cx('flex h-4 w-4 items-center justify-center rounded-full', ok ? 'bg-emerald-500 text-zinc-950' : 'bg-white/[0.06]')}>{ok && <Check size={10} strokeWidth={3} />}</span>
                     <span className={ok ? 'text-ink' : 'text-muted'}>{f.label}</span>
                     <span className="ml-auto text-[10.5px] text-faint">{ok ? (fld.source === 'user' ? 'You' : fld.source === 'researched' ? 'Researched' : 'Assumed') : ''}</span>
                   </li>
@@ -238,12 +238,12 @@ export function StudioSetup() {
 
 function Section({ n, title, sub, right, children }: { n: number; title: string; sub: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * 0.05 }} className="glass rounded-lg p-6">
-      <div className="mb-5 flex items-start gap-3">
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * 0.05 }} id={`step-${n}`} className="glass scroll-mt-24 rounded-xl p-8">
+      <div className="mb-8 flex items-start gap-4">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 font-mono text-[12px] text-zinc-950">{n}</span>
         <div className="flex-1">
-          <h2 className="text-[17px] font-semibold tracking-tight">{title}</h2>
-          <p className="mt-0.5 text-[12.5px] text-muted">{sub}</p>
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>
+          <p className="mt-1 text-[14px] text-muted">{sub}</p>
         </div>
         {right}
       </div>

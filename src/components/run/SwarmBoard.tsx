@@ -62,7 +62,7 @@ export function SwarmBoard({ state, selected, onSelect }: { state: RunState; sel
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
       {/* dotted canvas */}
-      <div aria-hidden className="absolute inset-0 rounded-lg opacity-60" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '20px 20px', maskImage: 'radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%)' }} />
+      <div aria-hidden className="absolute inset-0 rounded-lg opacity-60" style={{ backgroundImage: 'radial-gradient(rgba(28,25,23,.08) 1px, transparent 1px)', backgroundSize: '20px 20px', maskImage: 'radial-gradient(ellipse at 50% 30%, black 40%, transparent 85%)' }} />
 
       <svg className="pointer-events-none absolute inset-0" width={w} height={height}>
         {agents.map((a, i) => {

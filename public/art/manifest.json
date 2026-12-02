@@ -1,0 +1,119 @@
+{
+  "generated": "2026-12-02",
+  "tool": "codex imagegen",
+  "originals": "agora/art-src/ (full-res PNG, not served)",
+  "files": [
+    {
+      "file": "/art/northside-350ml.jpg",
+      "purpose": "Product shot: Northside Roasters Cold Brew 350ml amber bottle, studio",
+      "width": 1600,
+      "height": 1600,
+      "transparent": false,
+      "bytes": 364191
+    },
+    {
+      "file": "/art/northside-500ml.jpg",
+      "purpose": "Product shot: 500ml bottle, studio three-quarter",
+      "width": 1600,
+      "height": 1600,
+      "transparent": false,
+      "bytes": 279410
+    },
+    {
+      "file": "/art/northside-can-250ml.jpg",
+      "purpose": "Product shot: 250ml cream can, studio",
+      "width": 1600,
+      "height": 1600,
+      "transparent": false,
+      "bytes": 231211
+    },
+    {
+      "file": "/art/northside-lifestyle.jpg",
+      "purpose": "Lifestyle: bottle + iced glass on Bengaluru cafe counter, morning light",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 385460
+    },
+    {
+      "file": "/art/northside-flatlay.jpg",
+      "purpose": "Flat lay: bottle, can, beans, iced glass on linen",
+      "width": 1400,
+      "height": 933,
+      "transparent": false,
+      "bytes": 316937
+    },
+    {
+      "file": "/art/layer-beans.png",
+      "purpose": "Hero parallax layer: scattered roasted beans (transparent)",
+      "width": 1200,
+      "height": 800,
+      "transparent": true,
+      "bytes": 219885
+    },
+    {
+      "file": "/art/layer-bottle.png",
+      "purpose": "Hero parallax layer: bottle cut-out (transparent)",
+      "width": 800,
+      "height": 1200,
+      "transparent": true,
+      "bytes": 125845
+    },
+    {
+      "file": "/art/layer-city.png",
+      "purpose": "Hero parallax layer: white line-art Bengaluru skyline (transparent; use on dark bg)",
+      "width": 1200,
+      "height": 400,
+      "transparent": true,
+      "bytes": 26417
+    },
+    {
+      "file": "/art/layer-glow.png",
+      "purpose": "Hero parallax layer: emerald/teal glow blob (transparent; upscale with CSS, blur-safe)",
+      "width": 480,
+      "height": 320,
+      "transparent": true,
+      "bytes": 172258
+    },
+    {
+      "file": "/art/illo-swarm.jpg",
+      "purpose": "Section illustration: agent swarm fanning out from central node (dark teal)",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 218810
+    },
+    {
+      "file": "/art/illo-society.jpg",
+      "purpose": "Section illustration: people-dot clusters with influence lines (dark teal)",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 227398
+    },
+    {
+      "file": "/art/illo-multiverse.jpg",
+      "purpose": "Section illustration: branching timelines, one highlighted path (dark teal)",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 143330
+    },
+    {
+      "file": "/art/illo-brain.jpg",
+      "purpose": "Section illustration: line/node brain reacting to video frame (dark teal)",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 247555
+    },
+    {
+      "file": "/art/illo-evidence.jpg",
+      "purpose": "Section illustration: documents/quotes into funnel, check marks (dark teal)",
+      "width": 1600,
+      "height": 1066,
+      "transparent": false,
+      "bytes": 209927
+    }
+  ]
+}

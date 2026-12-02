@@ -9,7 +9,7 @@ function Ring({ value, color }: { value: number; color: string }) {
   const r = 22, c = 2 * Math.PI * r
   return (
     <svg viewBox="0 0 56 56" className="h-14 w-14 -rotate-90">
-      <circle cx={28} cy={28} r={r} fill="none" stroke="#fff" strokeOpacity={0.07} strokeWidth={5} />
+      <circle cx={28} cy={28} r={r} fill="none" stroke="#1c1917" strokeOpacity={0.07} strokeWidth={5} />
       <circle cx={28} cy={28} r={r} fill="none" stroke={color} strokeWidth={5} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value)} style={{ transition: 'stroke-dashoffset .6s ease' }} />
     </svg>
   )

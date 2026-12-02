@@ -2,62 +2,70 @@
 
 @theme inline {
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, "SF Mono", var(--font-geist-mono), monospace;
   --font-serif: var(--font-inter);
-  /* Linear-style: few variables (base, contrast, accent), LCH-even steps */
-  --color-ink: oklch(0.96 0.012 230);
-  --color-muted: oklch(0.68 0.012 230);
-  --color-faint: oklch(0.50 0.012 230);
-  --color-line: oklch(1 0 0 / 0.07);
-  --color-accent: oklch(0.80 0.15 165);
-  --color-voice: oklch(0.72 0.11 295);
-  --color-pricing: oklch(0.80 0.11 80);
-  --color-market: oklch(0.76 0.09 215);
-  --color-analogs: oklch(0.70 0.13 15);
-  --color-science: oklch(0.76 0.11 160);
-  --color-zinc-50: oklch(0.985 0.014 230);
-  --color-zinc-100: oklch(0.96 0.014 230);
-  --color-zinc-200: oklch(0.9 0.014 230);
-  --color-zinc-300: oklch(0.82 0.014 230);
-  --color-zinc-400: oklch(0.71 0.014 230);
-  --color-zinc-500: oklch(0.6 0.014 230);
-  --color-zinc-600: oklch(0.49 0.014 230);
-  --color-zinc-700: oklch(0.39 0.014 230);
-  --color-zinc-800: oklch(0.31 0.014 230);
-  --color-zinc-900: oklch(0.26 0.014 230);
-  --color-zinc-950: oklch(0.225 0.014 230);
+  /* Warm stone light theme. Legacy dark-theme classes are remapped:
+     zinc scale is inverted, white<->ink, so existing markup reads light. */
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-faint: #a8a29e;
+  --color-line: #e7e5e4;
+  --color-accent: #1d4ed8;
+  --color-voice: #6d28d9;
+  --color-pricing: #a16207;
+  --color-market: #0369a1;
+  --color-analogs: #b91c1c;
+  --color-science: #15803d;
+  --color-white: #1c1917;
+  --color-black: #fafaf9;
+  --color-zinc-50: #1c1917;
+  --color-zinc-100: #1c1917;
+  --color-zinc-200: #292524;
+  --color-zinc-300: #44403c;
+  --color-zinc-400: #57534e;
+  --color-zinc-500: #78716c;
+  --color-zinc-600: #a8a29e;
+  --color-zinc-700: #d6d3d1;
+  --color-zinc-800: #e7e5e4;
+  --color-zinc-900: #f5f5f4;
+  --color-zinc-950: #fafaf9;
+  --color-rose-300: #b91c1c;
+  --color-rose-400: #b91c1c;
+  --color-rose-500: #b91c1c;
+  --color-emerald-300: #15803d;
+  --color-emerald-400: #15803d;
+  --color-emerald-500: #15803d;
+  --color-amber-300: #a16207;
+  --color-amber-400: #a16207;
+  --color-sky-300: #1d4ed8;
+  --color-sky-400: #1d4ed8;
+  --color-amber-200: #a16207;
+  --color-emerald-200: #15803d;
+  --color-rose-200: #b91c1c;
 }
 
-html { color-scheme: dark; }
+html { color-scheme: light; }
 body {
-  background: oklch(0.215 0.024 230);
-  color: oklch(0.955 0.012 230);
-  font-feature-settings: 'cv11';
+  background: #fafaf9;
+  color: #1c1917;
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: oklch(0.80 0.15 165 / 0.3); }
+::selection { background: #dbeafe; }
 h1, h2, h3 { letter-spacing: -0.02em; }
 
-/* surfaces: structure felt, not seen */
-.glass {
-  background: oklch(0.255 0.024 230);
-  border: 1px solid oklch(1 0 0 / 0.06);
-}
-.glass-strong {
-  background: oklch(0.285 0.024 230);
-  border: 1px solid oklch(1 0 0 / 0.08);
-  box-shadow: 0 16px 48px -12px oklch(0 0 0 / 0.6);
-}
-.hairline { border-color: oklch(1 0 0 / 0.06); }
-.panel { background: oklch(0.25 0.024 230); border: 1px solid oklch(1 0 0 / 0.055); border-radius: 8px; }
-.panel-h { display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; font-size:12px; font-weight:500; color: oklch(0.68 0.012 230); white-space:nowrap; overflow:hidden; }
-.label { font-size:11px; font-weight:500; color: oklch(0.52 0.012 230); }
+.glass { background: #ffffff; border: 1px solid #e7e5e4; }
+.glass-strong { background: #ffffff; border: 1px solid #e7e5e4; box-shadow: 0 8px 24px -12px rgba(28,25,23,.12); }
+.hairline { border-color: #e7e5e4; }
+.panel { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 10px; }
+.panel-h { display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; font-size:11px; font-family: ui-monospace, "SF Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: #57534e; border-bottom: 1px solid #f5f5f4; white-space:nowrap; overflow:hidden; }
+.label { font-size:11px; font-family: ui-monospace, "SF Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: #78716c; }
 .grid-bg { display: none; }
 .scanlines { display: none; }
 .glow-text { }
-.kbd { display:inline-flex; min-width:16px; height:16px; align-items:center; justify-content:center; padding:0 4px; border-radius:4px; font-size:10px; font-family: var(--font-geist-mono); color: oklch(0.6 0.012 230); background: oklch(1 0 0 / 0.05); border: 1px solid oklch(1 0 0 / 0.07); }
+.kbd { display:inline-flex; min-width:16px; height:16px; align-items:center; justify-content:center; padding:0 4px; border-radius:4px; font-size:10px; font-family: ui-monospace, monospace; color: #57534e; background: #f5f5f4; border: 1px solid #e7e5e4; }
 @keyframes blip { 0% { r: 2; opacity: 1; } 100% { r: 14; opacity: 0; } }
 .blip { animation: blip 1.8s ease-out infinite; }
 @keyframes drawline { from { stroke-dashoffset: var(--len, 400); } to { stroke-dashoffset: 0; } }
@@ -69,19 +77,19 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @keyframes drift-a { 0%,100% { transform: translate(-10%, -10%) scale(1); } 50% { transform: translate(15%, 10%) scale(1.15); } }
 @keyframes drift-b { 0%,100% { transform: translate(10%, 10%) scale(1.1); } 50% { transform: translate(-15%, -5%) scale(0.95); } }
 @keyframes drift-c { 0%,100% { transform: translate(0, 10%) scale(1); } 50% { transform: translate(-10%, -15%) scale(1.2); } }
-.blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.5; will-change: transform; }
+.blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0; will-change: transform; }
 
 @keyframes ping-soft { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.4); opacity: 0; } }
 .ping-soft { animation: ping-soft 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 .shimmer {
-  background: linear-gradient(90deg, oklch(1 0 0 / 0.03) 25%, oklch(1 0 0 / 0.06) 50%, oklch(1 0 0 / 0.03) 75%);
+  background: linear-gradient(90deg, #f5f5f4 25%, #e7e5e4 50%, #f5f5f4 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
 .text-shimmer {
-  background: linear-gradient(90deg, #6b7280 30%, #f4f4f5 50%, #6b7280 70%);
+  background: linear-gradient(90deg, #a8a29e 30%, #1c1917 50%, #a8a29e 70%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: shimmer 2.2s linear infinite;
@@ -93,10 +101,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 @keyframes dash { to { stroke-dashoffset: -24; } }
 .edge-live { stroke-dasharray: 4 8; animation: dash 1s linear infinite; }
 
-@keyframes fill-flash { 0% { background-color: oklch(0.80 0.15 165 / 0.18); } 100% { background-color: transparent; } }
+@keyframes fill-flash { 0% { background-color: #dbeafe; } 100% { background-color: transparent; } }
 .fill-flash { animation: fill-flash 1.4s ease-out; }
 
-.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(28,25,23,0.15) transparent; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 

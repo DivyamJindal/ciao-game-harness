@@ -33,10 +33,10 @@ export function LinkButton({ variant = 'primary', size = 'md', className = '', .
 export type LaneKey = AgentInfo['lane']
 export const LANE_META: Record<string, { label: string; color: string; Icon: typeof Search }> = {
   voice: { label: 'Voice of customer', color: '#a597ec', Icon: MessageSquareQuote },
-  pricing: { label: 'Price & competitors', color: '#e2b55c', Icon: Tags },
+  pricing: { label: 'Price & competitors', color: '#a16207', Icon: Tags },
   market: { label: 'Market data', color: '#62b8d4', Icon: BarChart3 },
-  analogs: { label: 'Analog cases', color: '#e5788a', Icon: History },
-  science: { label: 'Science', color: '#5cc596', Icon: FlaskConical },
+  analogs: { label: 'Analog cases', color: '#b91c1c', Icon: History },
+  science: { label: 'Science', color: '#15803d', Icon: FlaskConical },
   critic: { label: 'Critic', color: '#94a3b8', Icon: ShieldCheck },
   mindsets: { label: 'Mindsets', color: '#8d93e8', Icon: Brain },
   panel: { label: 'Crowd panel', color: '#5cc2b5', Icon: Users }
@@ -207,9 +207,9 @@ export function ProductArt({ name, size = 40, className = '' }: { name: string; 
       </defs>
       <rect width="40" height="40" fill={`hsl(${h} 30% 8%)`} />
       <circle cx="20" cy="34" r="12" fill={`hsl(${h} 70% 50%)`} opacity=".12" />
-      {kind === 'can' && <><rect x="12" y="9" width="16" height="25" rx="2.5" fill={`url(#${id})`} /><rect x="12" y="9" width="16" height="2.5" rx="1" fill="#d4d4d8" opacity=".7" /><rect x="12" y="18" width="16" height="6" fill="#f4f4f5" opacity=".85" /><rect x="14" y="20" width="9" height="1.4" fill={`hsl(${h} 55% 30%)`} /></>}
-      {kind === 'bottle' && <><rect x="17" y="5" width="6" height="5" rx="1" fill="#e4e4e7" opacity=".8" /><path d="M15 11 h10 l2 4 v18 a2 2 0 0 1 -2 2 h-10 a2 2 0 0 1 -2 -2 v-18z" fill={`url(#${id})`} /><rect x="13" y="19" width="14" height="8" fill="#f4f4f5" opacity=".85" /><rect x="15" y="21.5" width="8" height="1.4" fill={`hsl(${h} 55% 30%)`} /></>}
-      {kind === 'cup' && <><path d="M11 12 h18 l-2.2 21 a2 2 0 0 1 -2 1.8 h-9.6 a2 2 0 0 1 -2 -1.8z" fill="#e4e4e7" opacity=".14" /><path d="M12.2 16 h15.6 l-1.7 16.4 a1.6 1.6 0 0 1 -1.6 1.4 h-9 a1.6 1.6 0 0 1 -1.6 -1.4z" fill={`url(#${id})`} /><rect x="10" y="10" width="20" height="3" rx="1.2" fill="#f4f4f5" opacity=".8" /><rect x="22" y="3" width="1.6" height="9" fill="#f4f4f5" opacity=".7" transform="rotate(14 22 3)" /><circle cx="16" cy="20" r="1" fill="#fff" opacity=".5" /><circle cx="21" cy="24" r=".8" fill="#fff" opacity=".4" /></>}
+      {kind === 'can' && <><rect x="12" y="9" width="16" height="25" rx="2.5" fill={`url(#${id})`} /><rect x="12" y="9" width="16" height="2.5" rx="1" fill="#d4d4d8" opacity=".7" /><rect x="12" y="18" width="16" height="6" fill="#1c1917" opacity=".85" /><rect x="14" y="20" width="9" height="1.4" fill={`hsl(${h} 55% 30%)`} /></>}
+      {kind === 'bottle' && <><rect x="17" y="5" width="6" height="5" rx="1" fill="#e4e4e7" opacity=".8" /><path d="M15 11 h10 l2 4 v18 a2 2 0 0 1 -2 2 h-10 a2 2 0 0 1 -2 -2 v-18z" fill={`url(#${id})`} /><rect x="13" y="19" width="14" height="8" fill="#1c1917" opacity=".85" /><rect x="15" y="21.5" width="8" height="1.4" fill={`hsl(${h} 55% 30%)`} /></>}
+      {kind === 'cup' && <><path d="M11 12 h18 l-2.2 21 a2 2 0 0 1 -2 1.8 h-9.6 a2 2 0 0 1 -2 -1.8z" fill="#e4e4e7" opacity=".14" /><path d="M12.2 16 h15.6 l-1.7 16.4 a1.6 1.6 0 0 1 -1.6 1.4 h-9 a1.6 1.6 0 0 1 -1.6 -1.4z" fill={`url(#${id})`} /><rect x="10" y="10" width="20" height="3" rx="1.2" fill="#1c1917" opacity=".8" /><rect x="22" y="3" width="1.6" height="9" fill="#1c1917" opacity=".7" transform="rotate(14 22 3)" /><circle cx="16" cy="20" r="1" fill="#fff" opacity=".5" /><circle cx="21" cy="24" r=".8" fill="#fff" opacity=".4" /></>}
     </svg>
   )
 }
