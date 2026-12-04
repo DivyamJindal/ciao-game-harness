@@ -1,14 +1,16 @@
 // Thin wrappers over the Agora API. All throw on non-2xx so callers can fall back to mock.
+import { byokHeaders, checkNeedsKey } from './byok'
 import type { DecideRequest, Market, RunEvent, RunRequest, SteerRequest, SuggestRequest, Verdict } from './types'
 
 /** POST /api/run and call onEvent for every NDJSON line. Resolves when the stream ends. */
 export async function streamRun(req: RunRequest, onEvent: (e: RunEvent) => void, signal?: AbortSignal) {
   const res = await fetch('/api/run', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...byokHeaders() },
     body: JSON.stringify(req),
     signal
   })
+  checkNeedsKey(res)
   if (!res.ok || !res.body) throw new Error(`run failed: ${res.status}`)
   const reader = res.body.getReader()
   const dec = new TextDecoder()
@@ -29,7 +31,8 @@ export async function streamRun(req: RunRequest, onEvent: (e: RunEvent) => void,
 }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...byokHeaders() }, body: JSON.stringify(body) })
+  checkNeedsKey(res)
   if (!res.ok) throw new Error(`${url} ${res.status}`)
   const t = await res.text()
   return (t ? JSON.parse(t) : {}) as T

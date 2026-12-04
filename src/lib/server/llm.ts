@@ -1,9 +1,44 @@
 // Azure OpenAI v1 Responses client (gpt-6.2-sol). Plain fetch, retries, cost meter, web_search with citations.
 import 'server-only'
+import { AsyncLocalStorage } from 'node:async_hooks'
 
-const BASE = process.env.AGORA_AZURE_BASE_URL!
-const KEY = process.env.AGORA_AZURE_KEY!
-export const MODEL = process.env.AGORA_MODEL_STRONG || 'gpt-6.2-sol'
+// Bring-your-own-key: every request carries the visitor's Azure OpenAI credentials in headers.
+// No server key is used, so the public deployment can't be used to spend the owner's quota.
+export type Creds = { base: string; key: string; model: string }
+const store = new AsyncLocalStorage<Creds>()
+const ALLOWED_HOST = /^[a-z0-9-]+\.(services\.ai\.azure\.com|openai\.azure\.com|cognitiveservices\.azure\.com)$|^api\.openai\.com$/i
+
+export function credsFrom(request: Request): Creds | { error: string } {
+  const base = (request.headers.get('x-llm-base') || '').trim().replace(/\/+$/, '')
+  const key = (request.headers.get('x-llm-key') || '').trim()
+  const model = (request.headers.get('x-llm-model') || '').trim() || process.env.AGORA_MODEL_STRONG || 'gpt-6.2-sol'
+  if (!base || !key) {
+    // No visitor key: fall back to the owner's server key if one is configured (rate limits + budget cap still apply).
+    const sb = process.env.AGORA_AZURE_BASE_URL?.trim().replace(/\/+$/, '')
+    const sk = process.env.AGORA_AZURE_KEY?.trim()
+    if (sb && sk) return { base: sb, key: sk, model: process.env.AGORA_MODEL_STRONG || 'gpt-6.2-sol' }
+    return { error: 'Add your own Azure OpenAI endpoint and key (top-right "API key") to run live research.' }
+  }
+  let u: URL
+  try { u = new URL(base) } catch { return { error: 'Endpoint is not a valid URL.' } }
+  if (u.protocol !== 'https:' || !ALLOWED_HOST.test(u.hostname)) return { error: 'Endpoint must be an https Azure OpenAI (*.services.ai.azure.com / *.openai.azure.com) or api.openai.com URL.' }
+  if (!/^[\w.-]{1,64}$/.test(model)) return { error: 'Invalid model/deployment name.' }
+  return { base, key, model }
+}
+
+/** Run fn with the request's credentials, or answer 401 if there are none. */
+export async function withCreds(request: Request, fn: () => Promise<Response>): Promise<Response> {
+  const c = credsFrom(request)
+  if ('error' in c) return Response.json({ error: c.error, needsKey: true }, { status: 401 })
+  return store.run(c, fn)
+}
+
+function creds(): Creds {
+  const c = store.getStore()
+  if (!c) throw new Error('No API key for this request')
+  return c
+}
+export const MODEL = 'gpt-6.2-sol' // ponytail: label only; the request's model/deployment is used in post()
 
 export type Cost = { usd: number; cap?: number }
 export class BudgetExceeded extends Error {}
@@ -22,10 +57,12 @@ async function post(body: Record<string, unknown>, signal?: AbortSignal): Promis
   for (let i = 0; i < 4; i++) {
     if (signal?.aborted) throw new Error('aborted')
     try {
-      const res = await fetch(`${BASE}/responses`, {
+      const c = creds()
+      const azure = !/api\.openai\.com$/i.test(new URL(c.base).hostname)
+      const res = await fetch(`${c.base}/responses`, {
         method: 'POST',
-        headers: { 'api-key': KEY, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
+        headers: { ...(azure ? { 'api-key': c.key } : { authorization: `Bearer ${c.key}` }), 'content-type': 'application/json' },
+        body: JSON.stringify({ ...body, model: c.model }),
         signal
       })
       if (res.ok) return await res.json()

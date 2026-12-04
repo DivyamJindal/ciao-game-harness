@@ -72,5 +72,7 @@ npm install
 npm run dev                  # http://localhost:3000; /studio/demo?mock=1 runs a free mock swarm
 ```
 
+**Keys:** the server uses `AGORA_AZURE_*` from the environment if set. Visitors can also bring their own Azure OpenAI / OpenAI key via the **API key** button (top-right); a visitor key is sent per request and takes priority. Demo mode (`?mock=1`) and the Creative Lab samples need no key.
+
 ## Built with
 Next.js 16, React 19, Tailwind v4, motion, lucide-react; Azure OpenAI (gpt-6.2-sol, Responses API + web_search); Jina Reader; Meta TRIBE v2 on Modal; Playwright (dev). A sample brand kit (the fictional Nenapu Cold Brew Co.) uses CC BY-SA Wikimedia Commons footage for ad cuts.

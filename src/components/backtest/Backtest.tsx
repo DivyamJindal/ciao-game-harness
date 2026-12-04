@@ -1,4 +1,5 @@
 'use client'
+import { byokHeaders } from '@/lib/byok'
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, EyeOff, Play, ShieldQuestion, Target, Check, X, Minus } from 'lucide-react'
@@ -14,7 +15,7 @@ const KEY = 'agora:backtest:scores'
 /** Blind run: leakage probe -> anonymised research swarm with evidence cutoff -> simulate -> score vs reality. */
 async function runBlind(c: BacktestCase, onStatus: (s: string) => void): Promise<BacktestScore> {
   onStatus('Leakage probe…')
-  const leak = (await fetch('/api/leak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief: briefText(c) }) }).then((r) => r.json())) as { leaked: boolean; guess?: string }
+  const leak = (await fetch('/api/leak', { method: 'POST', headers: { 'content-type': 'application/json', ...byokHeaders() }, body: JSON.stringify({ brief: briefText(c) }) }).then((r) => r.json())) as { leaked: boolean; guess?: string }
   let mindsets: Mindset[] = []
   const panel: PanelCell[] = []
   let recipe: Recipe | undefined

@@ -1,0 +1,6 @@
+.env*
+!.env.example
+.cohesivity
+tribe/
+node_modules
+.next
