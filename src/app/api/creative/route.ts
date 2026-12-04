@@ -4,6 +4,34 @@ import { callService, serviceTarget } from '@/lib/server/services'
 // Creative lab proxy: forwards a video to a TRIBE v2 service (visitor's own endpoint, or the server's) and returns its analysis.
 export const maxDuration = 300
 
+/** Read at most `cap` bytes from a response body, cancelling the stream past the cap. */
+async function readCapped(res: Response, cap: number): Promise<string> {
+  if (Number(res.headers.get('content-length') || 0) > cap) {
+    await res.body?.cancel()
+    return ''
+  }
+  const reader = res.body?.getReader()
+  if (!reader) return ''
+  const chunks: Uint8Array[] = []
+  let n = 0
+  while (n < cap) {
+    const { done, value } = await reader.read()
+    if (done) break
+    chunks.push(value)
+    n += value.byteLength
+  }
+  await reader.cancel().catch(() => {})
+  const buf = new Uint8Array(Math.min(n, cap))
+  let o = 0
+  for (const c of chunks) {
+    const take = Math.min(c.byteLength, buf.length - o)
+    buf.set(c.subarray(0, take), o)
+    o += take
+    if (o >= buf.length) break
+  }
+  return new TextDecoder().decode(buf)
+}
+
 const NOT_SET = 'No TRIBE service configured. Add your own TRIBE endpoint under "Keys & services" (top-right). The sample ads work without one.'
 
 export async function POST(request: Request): Promise<Response> {
@@ -34,7 +62,7 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const res = await callService(t, '/health', { method: 'GET', timeoutMs: 10_000, noRedirect: true })
     // Read at most 4 KB and return only whitelisted fields (never echo the remote body).
-    const text = (await res.text()).slice(0, 4096)
+    const text = await readCapped(res, 4096)
     let j: { ok?: unknown; loaded?: unknown; cuda?: unknown } = {}
     try { j = JSON.parse(text) } catch { /* not JSON */ }
     return Response.json({ configured: true, ok: res.ok && j.ok === true, loaded: j.loaded === true, cuda: j.cuda === true })
