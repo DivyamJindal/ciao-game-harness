@@ -27,12 +27,18 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export async function GET(request: Request): Promise<Response> {
+  const rl = limited(request, 'creative-health', 20)
+  if (rl) return rl
   const t = serviceTarget(request, 'tribe')
   if (!t) return Response.json({ ok: false, configured: false, error: NOT_SET })
   try {
-    const res = await callService(t, '/health', { method: 'GET', timeoutMs: 20_000 })
-    return Response.json({ configured: true, ...(await res.json()) })
-  } catch (e) {
-    return Response.json({ ok: false, configured: true, error: (e as Error).message })
+    const res = await callService(t, '/health', { method: 'GET', timeoutMs: 10_000, noRedirect: true })
+    // Read at most 4 KB and return only whitelisted fields (never echo the remote body).
+    const text = (await res.text()).slice(0, 4096)
+    let j: { ok?: unknown; loaded?: unknown; cuda?: unknown } = {}
+    try { j = JSON.parse(text) } catch { /* not JSON */ }
+    return Response.json({ configured: true, ok: res.ok && j.ok === true, loaded: j.loaded === true, cuda: j.cuda === true })
+  } catch {
+    return Response.json({ ok: false, configured: true, error: 'Could not reach the TRIBE service.' })
   }
 }

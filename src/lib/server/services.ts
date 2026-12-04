@@ -18,7 +18,7 @@ export function serviceTarget(request: Request, which: Service): Target | null {
  * fetch() to a service with redirects followed manually (Modal answers 303 for long jobs).
  * Visitor-supplied targets must be https and resolve to public addresses on every hop.
  */
-export async function callService(t: Target, path: string, init: { method: 'GET' | 'POST'; body?: FormData; timeoutMs: number }): Promise<Response> {
+export async function callService(t: Target, path: string, init: { method: 'GET' | 'POST'; body?: FormData; timeoutMs: number; noRedirect?: boolean }): Promise<Response> {
   const headers: Record<string, string> = t.token ? { authorization: `Bearer ${t.token}` } : {}
   const signal = AbortSignal.timeout(init.timeoutMs)
   let url = `${t.base}${path}`
@@ -32,6 +32,7 @@ export async function callService(t: Target, path: string, init: { method: 'GET'
     const res = await fetch(url, { method, body, headers, redirect: 'manual', signal })
     const loc = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null
     if (!loc) return res
+    if (init.noRedirect) throw new Error('Service redirected unexpectedly.')
     const next = new URL(loc, url)
     // Only keep the token on same-host redirects.
     if (next.host !== new URL(url).host) delete headers.authorization
