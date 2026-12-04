@@ -72,7 +72,7 @@ npm install
 npm run dev                  # http://localhost:3000; /studio/demo?mock=1 runs a free mock swarm
 ```
 
-**Keys:** the server uses `AGORA_AZURE_*` from the environment if set. Visitors can also bring their own Azure OpenAI / OpenAI key via the **API key** button (top-right); a visitor key is sent per request and takes priority. Demo mode (`?mock=1`) and the Creative Lab samples need no key.
+**Keys & services (bring your own):** the live site keeps no keys or model services of its own. Open **Keys & services** (bottom-right) to add your Azure OpenAI / OpenAI endpoint + key for live research runs, and optionally your own TRIBE v2 and DeepGaze endpoints (deploy `tribe/modal_app.py` and `tribe/modal_gaze.py` on Modal) for live Creative Lab analysis. Everything is stored only in your browser and sent per request; visitor service URLs must be public https (SSRF-guarded). When self-hosting you can instead set `AGORA_AZURE_*`, `TRIBE_URL`, `DEEPGAZE_URL` and `MODEL_SERVICE_TOKEN` in the environment. **Demo mode (`/studio/demo?mock=1`) and the Creative Lab samples (real precomputed TRIBE + DeepGaze output) need nothing.**
 
 ## Built with
 Next.js 16, React 19, Tailwind v4, motion, lucide-react; Azure OpenAI (gpt-6.2-sol, Responses API + web_search); Jina Reader; Meta TRIBE v2 on Modal; Playwright (dev). A sample brand kit (the fictional Nenapu Cold Brew Co.) uses CC BY-SA Wikimedia Commons footage for ad cuts.

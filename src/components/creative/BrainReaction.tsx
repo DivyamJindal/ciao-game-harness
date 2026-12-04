@@ -1,4 +1,5 @@
 'use client'
+import { serviceHeaders } from '@/lib/byok'
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Pause, Play, RefreshCw, Upload, Volume2, VolumeX, X } from 'lucide-react'
 import { Button, Spinner, cx } from '@/components/ui'
@@ -149,7 +150,7 @@ export function BrainReaction({ active }: { active: boolean }) {
         set(c.key, { status: 'running', t0: Date.now(), err: undefined })
         const fd = new FormData()
         fd.append('file', c.file)
-        fetch('/api/creative', { method: 'POST', body: fd })
+        fetch('/api/creative', { method: 'POST', body: fd, headers: serviceHeaders() })
           .then(async (r) => { if (!r.ok) throw new Error((await r.text()).slice(0, 200) || `HTTP ${r.status}`); return r.json() })
           .then((res) => { if (!validResult(res)) throw new Error('Unexpected response from the model'); set(c.key, { status: 'done', res }) })
           .catch((e) => set(c.key, { status: 'error', err: String(e.message || e) }))

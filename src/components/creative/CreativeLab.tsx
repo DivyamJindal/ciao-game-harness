@@ -1,4 +1,5 @@
 'use client'
+import { serviceHeaders } from '@/lib/byok'
 import { useEffect, useState } from 'react'
 import { Brain, ScanEye } from 'lucide-react'
 import { cx } from '@/components/ui'
@@ -14,7 +15,7 @@ export function CreativeLab() {
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('brain')
   const [health, setHealth] = useState<{ ok?: boolean; loaded?: boolean } | null>(null)
   useEffect(() => {
-    fetch('/api/creative').then((r) => r.json()).then(setHealth).catch(() => setHealth({ ok: false }))
+    fetch('/api/creative', { headers: serviceHeaders() }).then((r) => r.json()).then(setHealth).catch(() => setHealth({ ok: false }))
   }, [])
   const cur = TABS.find((t) => t.id === tab)!
 
@@ -34,7 +35,7 @@ export function CreativeLab() {
         {tab === 'brain' && (
           <span className="flex items-center gap-1.5 font-mono text-[11px] text-faint">
             <span className={cx('h-1.5 w-1.5 rounded-full', health === null ? 'bg-[#a8a29e]' : health.ok ? (health.loaded ? 'bg-[#15803d]' : 'bg-[#a16207]') : 'bg-[#b91c1c]')} />
-            {health === null ? 'checking TRIBE v2…' : health.ok ? (health.loaded ? 'TRIBE v2 warm' : 'TRIBE v2 cold · first live run takes minutes') : 'TRIBE v2 offline · samples still work'}
+            {health === null ? 'checking TRIBE v2…' : health.ok ? (health.loaded ? 'TRIBE v2 warm' : 'TRIBE v2 cold · first live run takes minutes') : ((health as { configured?: boolean }).configured === false ? 'Samples ready · add your own TRIBE service in Keys & services for live runs' : 'TRIBE v2 offline · samples still work')}
           </span>
         )}
       </div>

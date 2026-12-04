@@ -1,4 +1,5 @@
 'use client'
+import { serviceHeaders } from '@/lib/byok'
 import { useEffect, useState } from 'react'
 import { ImagePlus, RefreshCw } from 'lucide-react'
 import { Spinner, cx } from '@/components/ui'
@@ -43,7 +44,7 @@ export function GazeLab() {
     const fd = new FormData()
     fd.append('file', f)
     try {
-      const r = await fetch('/api/gaze', { method: 'POST', body: fd })
+      const r = await fetch('/api/gaze', { method: 'POST', body: fd, headers: serviceHeaders() })
       const j = await r.json().catch(() => null)
       if (r.status === 503) set(id, { status: 'unconfigured' })
       else if (!r.ok) set(id, { status: 'error', err: j?.error || `HTTP ${r.status}` })

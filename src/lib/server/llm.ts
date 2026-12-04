@@ -17,7 +17,7 @@ export function credsFrom(request: Request): Creds | { error: string } {
     const sb = process.env.AGORA_AZURE_BASE_URL?.trim().replace(/\/+$/, '')
     const sk = process.env.AGORA_AZURE_KEY?.trim()
     if (sb && sk) return { base: sb, key: sk, model: process.env.AGORA_MODEL_STRONG || 'gpt-6.2-sol' }
-    return { error: 'Add your own Azure OpenAI endpoint and key (top-right "API key") to run live research.' }
+    return { error: 'Add your own Azure OpenAI endpoint and key (top-right "Keys & services") to run live research.' }
   }
   let u: URL
   try { u = new URL(base) } catch { return { error: 'Endpoint is not a valid URL.' } }
